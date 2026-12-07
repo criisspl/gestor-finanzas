@@ -28,7 +28,8 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(req)
         .then((r) => {
-          if (r.ok) {
+          // Solo la app se guarda como "/": otras páginas (privacidad.html) no la pisan
+          if (r.ok && (url.pathname === "/" || url.pathname === "/index.html")) {
             const copia = r.clone();
             caches.open(CACHE).then((c) => c.put("/", copia));
           }
@@ -44,7 +45,8 @@ self.addEventListener("fetch", (e) => {
       (hit) =>
         hit ||
         fetch(req).then((r) => {
-          if (r.ok) {
+          // Solo la app se guarda como "/": otras páginas (privacidad.html) no la pisan
+          if (r.ok && (url.pathname === "/" || url.pathname === "/index.html")) {
             const copia = r.clone();
             caches.open(CACHE).then((c) => c.put(req, copia));
           }

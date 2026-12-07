@@ -86,6 +86,10 @@ Sin más configuración, la primera pantalla pregunta dónde guardar los datos (
 
 Funciona en cualquier hosting estático (Vercel, Netlify, Cloudflare Pages). Las dos variables `VITE_SUPABASE_*` en el hosting son opcionales: solo sugieren Supabase en la instalación. Cada persona usa su propio proyecto, así que la política de contenido del build permite conexiones `https:`. Añade la URL de producción a las redirecciones de Supabase. Las cabeceras de seguridad (como `frame-ancestors`, que impide meter la app en un iframe ajeno) van en `public/_headers` (Netlify, Cloudflare Pages) y `vercel.json` (Vercel); en otro hosting, configúralas a mano.
 
+### Apps de Android e iOS
+
+La misma web va empaquetada con [Capacitor](https://capacitorjs.com) en `android/` e `ios/`. En la app nativa no hay cuentas ni servidor: los datos se guardan cifrados solo en el móvil (Preferences de Capacitor, que el sistema no vacía como el `localStorage` de la webview) y se pasan de un móvil a otro con la copia cifrada. `npm run build:movil` compila y copia el build a los dos proyectos nativos. Pasos para firmar y publicar en las tiendas: [docs/publicar-en-tiendas.md](docs/publicar-en-tiendas.md).
+
 ## Scripts
 
 | Comando | Qué hace |
@@ -94,6 +98,8 @@ Funciona en cualquier hosting estático (Vercel, Netlify, Cloudflare Pages). Las
 | `npm test` | Tests con Vitest |
 | `npm run lint` | ESLint |
 | `npm run build` | Comprobación de tipos y build de producción |
+| `npm run build:movil` | Build para las apps nativas y `cap sync` |
+| `npm run android` / `npm run ios` | Abre el proyecto en Android Studio / Xcode |
 
 ## Licencia
 

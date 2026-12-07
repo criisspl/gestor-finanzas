@@ -8,6 +8,7 @@ Solo lo propio de este repo; las reglas generales y las skills vienen de [claude
 - Supabase: acceso por enlace mágico y Postgres con Row Level Security.
 - Cifrado en el navegador con Web Crypto (PBKDF2 + AES-GCM): el servidor solo guarda un sobre cifrado por persona (tabla `bovedas`).
 - Cada persona elige dónde guardar sus datos en la pantalla de instalación (Supabase propio, este navegador cifrado o datos de ejemplo en `localStorage`). Las variables `VITE_SUPABASE_*` son opcionales: solo sugieren el valor preseleccionado.
+- Apps nativas: Capacitor 8 (`android/`, `ios/`); `npm run build:movil`. En nativo solo hay datos en el móvil (proveedor `local` con Preferences) o de ejemplo: nada de Supabase. Capacitor 9 pide Node 24: no subir sin subir Node.
 - Tests: Vitest, junto al código (`*.test.ts` en `src/domain/` y `src/data/`).
 
 | Qué      | Comando                                 |

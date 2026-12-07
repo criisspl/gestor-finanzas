@@ -9,6 +9,14 @@ export { clienteSupabase } from './supabase.ts'
 
 export const PROVEEDORES: readonly Proveedor[] = [proveedorSupabase, proveedorLocal, proveedorDemo]
 
+/**
+ * Los que se ofrecen en la instalación. En la app de las tiendas los datos viven solo en el móvil:
+ * nada de Supabase (el proveedor sigue existiendo para la web).
+ */
+export function proveedoresDisponibles(nativo: boolean): readonly Proveedor[] {
+  return nativo ? PROVEEDORES.filter((p) => p.id !== 'supabase') : PROVEEDORES
+}
+
 export function buscarProveedor(id: string): Proveedor | undefined {
   return PROVEEDORES.find((p) => p.id === id)
 }

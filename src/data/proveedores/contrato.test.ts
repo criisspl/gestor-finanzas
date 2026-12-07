@@ -4,10 +4,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { abrirBoveda, crearBoveda, type AlmacenBoveda } from '../boveda.ts'
 import { ContrasenaIncorrecta, type Sobre } from '../cifrado.ts'
 import { ESTADO_VACIO } from '../memoria.ts'
-import { PROVEEDORES, buscarProveedor, clienteSupabase, usaBoveda } from './index.ts'
+import { PROVEEDORES, buscarProveedor, clienteSupabase, proveedoresDisponibles, usaBoveda } from './index.ts'
 import { almacenSupabase } from './supabase.ts'
 import { proveedorSupabase } from './supabase.ts'
-import { proveedorLocal } from './local.ts'
+import { almacenLocal, proveedorLocal, type AlmacenTexto } from './local.ts'
 import { proveedorDemo } from './demo.ts'
 
 const sobre: Sobre = { version: 6, sal: 's', iteraciones: 1000, iv: 'i', cifrado: 'c' }
@@ -119,6 +119,28 @@ describe('proveedores', () => {
     expect(crear).toHaveBeenCalledTimes(1)
     clienteSupabase({ url: 'https://perezoso.test', clave: 'k' }, crear as never)
     expect(crear).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('proveedores en la app nativa', () => {
+  it('sin Supabase: los datos solo se quedan en el móvil', () => {
+    expect(proveedoresDisponibles(true).map((p) => p.id)).toEqual(['local', 'demo'])
+    expect(proveedoresDisponibles(false)).toBe(PROVEEDORES)
+  })
+
+  it('el almacén local guarda, lee y borra el sobre en el almacenamiento que se le dé', async () => {
+    const datos = new Map<string, string>()
+    const texto: AlmacenTexto = {
+      leer: async (k) => datos.get(k) ?? null,
+      escribir: async (k, v) => { datos.set(k, v) },
+      borrar: async (k) => { datos.delete(k) },
+    }
+    const almacen = almacenLocal(texto)
+    await crearBoveda(almacen, 'contraseña-larga', 1000)
+    expect(await almacen.leer()).toMatchObject({ version: expect.any(Number) })
+    await almacen.borrar!()
+    expect(await almacen.leer()).toBeNull()
+    expect(datos.size).toBe(0)
   })
 })
 

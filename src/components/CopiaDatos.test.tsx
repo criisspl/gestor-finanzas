@@ -45,7 +45,7 @@ function fichero(texto: string) {
 
 describe('CopiaDatos', () => {
   it('exporta un fichero cifrado: sin la contraseña ni los datos en claro', async () => {
-    const descargar = vi.spyOn(descarga, 'descargarFichero').mockImplementation(() => {})
+    const descargar = vi.spyOn(descarga, 'descargarFichero').mockImplementation(async () => {})
     const user = userEvent.setup()
     render(<CopiaDatos origen={{ modo: 'boveda', almacen: await almacenConDatos() }} onImportado={() => {}} />)
     await user.type(screen.getByLabelText('Tu contraseña'), PW)
@@ -58,7 +58,7 @@ describe('CopiaDatos', () => {
   })
 
   it('contraseña mala: no descarga nada', async () => {
-    const descargar = vi.spyOn(descarga, 'descargarFichero').mockImplementation(() => {})
+    const descargar = vi.spyOn(descarga, 'descargarFichero').mockImplementation(async () => {})
     const user = userEvent.setup()
     render(<CopiaDatos origen={{ modo: 'boveda', almacen: await almacenConDatos() }} onImportado={() => {}} />)
     await user.type(screen.getByLabelText('Tu contraseña'), 'mala-contra-1')
@@ -68,7 +68,7 @@ describe('CopiaDatos', () => {
   })
 
   it('desde el modo de ejemplo pide contraseña nueva repetida', async () => {
-    const descargar = vi.spyOn(descarga, 'descargarFichero').mockImplementation(() => {})
+    const descargar = vi.spyOn(descarga, 'descargarFichero').mockImplementation(async () => {})
     const user = userEvent.setup()
     render(<CopiaDatos origen={{ modo: 'demo' }} onImportado={() => {}} />)
     await user.type(screen.getByLabelText(/Contraseña nueva/), PW)
@@ -79,7 +79,7 @@ describe('CopiaDatos', () => {
   })
 
   it('importar sustituye solo con confirmación y descarga antes la copia previa', async () => {
-    const descargar = vi.spyOn(descarga, 'descargarFichero').mockImplementation(() => {})
+    const descargar = vi.spyOn(descarga, 'descargarFichero').mockImplementation(async () => {})
     const almacen = await almacenConDatos()
     const previo = almacen.sobre
     const otro: Estado = { ...ESTADO_VACIO, notas: [{ id: 'n2', tipo: 'ok', titulo: 'Otro', texto: 'y' }] }
@@ -102,7 +102,7 @@ describe('CopiaDatos', () => {
   })
 
   it('fichero corrupto: error claro y nada cambia', async () => {
-    const descargar = vi.spyOn(descarga, 'descargarFichero').mockImplementation(() => {})
+    const descargar = vi.spyOn(descarga, 'descargarFichero').mockImplementation(async () => {})
     const almacen = await almacenConDatos()
     const previo = almacen.sobre
     const user = userEvent.setup()

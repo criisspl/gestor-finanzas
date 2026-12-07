@@ -86,6 +86,10 @@ describe('selección de proveedor', () => {
     }
   })
 
+  it('en la app nativa sugiere guardar en el móvil, aunque haya variables de Supabase', () => {
+    expect(sugerirDesdeEntorno(env, true)).toEqual({ proveedor: 'local', parametros: {} })
+  })
+
   it('la configuración guardada manda sobre el entorno', () => {
     const a = memoria()
     guardarConfiguracion({ proveedor: 'local', parametros: {} }, a)

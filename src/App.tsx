@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { Capacitor } from '@capacitor/core'
 import { cargarConfiguracion, seleccionar, sugerirDesdeEntorno, type Configuracion } from './data/configuracion.ts'
 import { clienteSupabase, usaBoveda, type Seleccion } from './data/proveedores/index.ts'
 import { reiniciarDemo } from './data/demo'
 import type { Repositorio } from './data/repositorio'
 import { Acceso } from './components/Acceso'
+import { BorrarDatos } from './components/BorrarDatos.tsx'
 import { Desbloqueo } from './components/Desbloqueo'
 import { Instalacion } from './components/Instalacion.tsx'
 import { Panel } from './components/Panel'
@@ -16,13 +18,13 @@ export default function App() {
   const [cambiando, setCambiando] = useState(false)
 
   const instalacion = (!config || cambiando) && (
-    <main className="wrap">
+    <div className="wrap">
       <Instalacion
-        sugerida={config ?? sugerirDesdeEntorno(import.meta.env)}
+        sugerida={config ?? sugerirDesdeEntorno(import.meta.env, Capacitor.isNativePlatform())}
         onGuardar={(c) => { setConfig(c); setCambiando(false) }}
         onCancelar={config ? () => setCambiando(false) : undefined}
       />
-    </main>
+    </div>
   )
   if (!config) return instalacion
   // `key`: al cambiar de proveedor se descarta todo el estado (sesión, repositorio y clave en memoria).
@@ -86,22 +88,22 @@ function Finanzas({ seleccion, onCambiarAlmacenamiento }: { seleccion: Seleccion
         )}
       </header>
 
-      <main>
-        {sinBoveda && (
-          <p className="nota-demo">
-            Modo demo: los datos se guardan solo en este navegador.{' '}
-            <button type="button" className="enlace" onClick={() => { reiniciarDemo(); window.location.reload() }}>Restablecer ejemplo</button>
-          </p>
-        )}
+      {sinBoveda && (
+        <p className="nota-demo">
+          Modo demo: los datos se guardan solo en este navegador.{' '}
+          <button type="button" className="enlace" onClick={() => { reiniciarDemo(); window.location.reload() }}>Restablecer ejemplo</button>
+        </p>
+      )}
 
-        {contenido}
+      {contenido}
 
-        {!repo && (
-          <p className="sub">
-            <button type="button" className="enlace" onClick={onCambiarAlmacenamiento}>Cambiar dónde se guardan mis datos</button>
-          </p>
-        )}
-      </main>
+      {almacen?.borrar && <BorrarDatos borrar={almacen.borrar} onBorrados={() => window.location.reload()} />}
+
+      {!repo && (
+        <p className="sub">
+          <button type="button" className="enlace" onClick={onCambiarAlmacenamiento}>Cambiar dónde se guardan mis datos</button>
+        </p>
+      )}
 
       <footer className="pie">
         Las reglas son una referencia, no una obligación. No tienes que cumplir los seis números a la vez: úsalos para ver dónde estás y elegir un paso que sí puedas dar este mes.
