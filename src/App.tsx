@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { Capacitor } from '@capacitor/core'
+import { App as AppNativa } from '@capacitor/app'
+import { completarAcceso } from './data/enlaceAcceso.ts'
 import { cargarConfiguracion, seleccionar, sugerirDesdeEntorno, type Configuracion } from './data/configuracion.ts'
 import { clienteSupabase, usaBoveda, type Seleccion } from './data/proveedores/index.ts'
 import { reiniciarDemo } from './data/demo'
 import type { Repositorio } from './data/repositorio'
 import { Acceso } from './components/Acceso'
+import { BorrarCuenta } from './components/BorrarCuenta.tsx'
 import { Desbloqueo } from './components/Desbloqueo'
 import { Instalacion } from './components/Instalacion.tsx'
 import { Panel } from './components/Panel'
@@ -53,6 +57,24 @@ function Finanzas({ seleccion, onCambiarAlmacenamiento }: { seleccion: Seleccion
     return () => data.subscription.unsubscribe()
   }, [supabase])
 
+  // App nativa: el enlace mágico abre la app (en frío o ya abierta) con la sesión en la dirección
+  const [errorEnlace, setErrorEnlace] = useState<string | null>(null)
+  useEffect(() => {
+    if (!supabase || !Capacitor.isNativePlatform()) return
+    let activo = true
+    const usar = async (url: string | undefined) => {
+      if (!url) return
+      const error = await completarAcceso(supabase.auth, url)
+      if (activo) setErrorEnlace(error)
+    }
+    AppNativa.getLaunchUrl().then((r) => usar(r?.url))
+    const escucha = AppNativa.addListener('appUrlOpen', ({ url }) => usar(url))
+    return () => {
+      activo = false
+      escucha.then((e) => e.remove())
+    }
+  }, [supabase])
+
   const userId = sesion?.user.id
   // Sin bóveda (datos de ejemplo) el repositorio se crea una vez; con bóveda hay que desbloquearla
   const sinBoveda = useMemo(() => (usaBoveda(proveedor) ? null : proveedor.crearRepositorio()), [proveedor])
@@ -94,7 +116,10 @@ function Finanzas({ seleccion, onCambiarAlmacenamiento }: { seleccion: Seleccion
           </p>
         )}
 
+        {errorEnlace && !sesion && <p className="aviso" role="alert">{errorEnlace}</p>}
         {contenido}
+
+        {supabase && sesion && <BorrarCuenta db={supabase} onBorrada={() => setAbierto(null)} />}
 
         {!repo && (
           <p className="sub">
