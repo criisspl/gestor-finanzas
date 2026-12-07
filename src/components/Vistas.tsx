@@ -17,9 +17,11 @@ export function Vistas({ activa, onElegir }: { activa: Vista; onElegir: (v: Vist
           onClick={() => onElegir(id)}
           onKeyDown={(e) => {
             const k = VISTAS.findIndex(([v]) => v === id)
-            const salto = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-            if (!salto) return
-            const [siguiente] = VISTAS[(k + salto + VISTAS.length) % VISTAS.length]
+            const destinos: Partial<Record<string, number>> = { ArrowRight: k + 1, ArrowLeft: k - 1, Home: 0, End: VISTAS.length - 1 }
+            const destino = destinos[e.key]
+            if (destino === undefined) return
+            e.preventDefault()
+            const [siguiente] = VISTAS[(destino + VISTAS.length) % VISTAS.length]
             onElegir(siguiente)
             document.getElementById(`tab-${siguiente}`)?.focus()
           }}>

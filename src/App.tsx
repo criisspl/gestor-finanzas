@@ -16,13 +16,13 @@ export default function App() {
   const [cambiando, setCambiando] = useState(false)
 
   const instalacion = (!config || cambiando) && (
-    <div className="wrap">
+    <main className="wrap">
       <Instalacion
         sugerida={config ?? sugerirDesdeEntorno(import.meta.env)}
         onGuardar={(c) => { setConfig(c); setCambiando(false) }}
         onCancelar={config ? () => setCambiando(false) : undefined}
       />
-    </div>
+    </main>
   )
   if (!config) return instalacion
   // `key`: al cambiar de proveedor se descarta todo el estado (sesión, repositorio y clave en memoria).
@@ -86,20 +86,22 @@ function Finanzas({ seleccion, onCambiarAlmacenamiento }: { seleccion: Seleccion
         )}
       </header>
 
-      {sinBoveda && (
-        <p className="nota-demo">
-          Modo demo: los datos se guardan solo en este navegador.{' '}
-          <button type="button" className="enlace" onClick={() => { reiniciarDemo(); window.location.reload() }}>Restablecer ejemplo</button>
-        </p>
-      )}
+      <main>
+        {sinBoveda && (
+          <p className="nota-demo">
+            Modo demo: los datos se guardan solo en este navegador.{' '}
+            <button type="button" className="enlace" onClick={() => { reiniciarDemo(); window.location.reload() }}>Restablecer ejemplo</button>
+          </p>
+        )}
 
-      {contenido}
+        {contenido}
 
-      {!repo && (
-        <p className="sub">
-          <button type="button" className="enlace" onClick={onCambiarAlmacenamiento}>Cambiar dónde se guardan mis datos</button>
-        </p>
-      )}
+        {!repo && (
+          <p className="sub">
+            <button type="button" className="enlace" onClick={onCambiarAlmacenamiento}>Cambiar dónde se guardan mis datos</button>
+          </p>
+        )}
+      </main>
 
       <footer className="pie">
         Las reglas son una referencia, no una obligación. No tienes que cumplir los seis números a la vez: úsalos para ver dónde estás y elegir un paso que sí puedas dar este mes.
