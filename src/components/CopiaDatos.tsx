@@ -29,7 +29,7 @@ export function CopiaDatos({ origen, onImportado }: { origen: OrigenDatos; onImp
     setError(null)
     try {
       const fuente = origen.modo === 'boveda' ? fuenteDeAlmacen(origen.almacen) : fuenteEnClaro(leerEstadoDemo)
-      descargarFichero(nombreCopia('copia'), await exportarFichero(await fuente.leerEstado(contrasena), contrasena))
+      await descargarFichero(nombreCopia('copia'), await exportarFichero(await fuente.leerEstado(contrasena), contrasena))
       setHecho(true)
       setContrasena('')
       setRepetida('')

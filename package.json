@@ -11,15 +11,17 @@
     "test:watch": "vitest",
     "test:cobertura": "vitest run --coverage",
     "preview": "vite preview",
-    "build:movil": "tsc -b && vite build --mode movil && cap sync",
+    "build:movil": "tsc -b && vite build && cap sync",
     "android": "cap open android",
     "ios": "cap open ios"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
-    "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
     "@capacitor/ios": "^8.6.3",
+    "@capacitor/preferences": "^8.0.1",
+    "@capacitor/share": "^8.0.3",
     "@supabase/supabase-js": "^2.45.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

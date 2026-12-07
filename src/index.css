@@ -123,7 +123,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .btn.primario { background: var(--accent); color: var(--surface); }
 .btn.suave { background: var(--line); color: var(--fg); }
 .btn.seguro { background: var(--bad-soft); color: var(--bad); }
-.borrar-cuenta { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); }
+.borrar-datos { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); }
 .btn.peligro { background: var(--bad-soft); color: var(--bad); }
 
 .bienvenida { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 12px; }

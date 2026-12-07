@@ -88,7 +88,7 @@ Funciona en cualquier hosting estático (Vercel, Netlify, Cloudflare Pages). Las
 
 ### Apps de Android e iOS
 
-La misma web va empaquetada con [Capacitor](https://capacitorjs.com) en `android/` e `ios/`. `npm run build:movil` compila con el Supabase de producción preseleccionado (`.env.movil`) y copia el build a los dos proyectos nativos. El enlace mágico vuelve a la app por el esquema `io.github.criisspl.finanzas://acceso`. Pasos para firmar y publicar en las tiendas: [docs/publicar-en-tiendas.md](docs/publicar-en-tiendas.md).
+La misma web va empaquetada con [Capacitor](https://capacitorjs.com) en `android/` e `ios/`. En la app nativa no hay cuentas ni servidor: los datos se guardan cifrados solo en el móvil (Preferences de Capacitor, que el sistema no vacía como el `localStorage` de la webview) y se pasan de un móvil a otro con la copia cifrada. `npm run build:movil` compila y copia el build a los dos proyectos nativos. Pasos para firmar y publicar en las tiendas: [docs/publicar-en-tiendas.md](docs/publicar-en-tiendas.md).
 
 ## Scripts
 

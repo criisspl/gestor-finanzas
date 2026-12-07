@@ -66,16 +66,5 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleURLName</key>
-			<string>io.github.criisspl.finanzas.acceso</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>io.github.criisspl.finanzas</string>
-			</array>
-		</dict>
-	</array>
 </dict>
 </plist>

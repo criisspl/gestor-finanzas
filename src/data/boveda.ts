@@ -17,6 +17,8 @@ export interface AlmacenBoveda {
   /** Datos guardados en claro por versiones anteriores de la app, si quedan. */
   leerSinCifrar(): Promise<Estado | null>
   borrarSinCifrar(): Promise<void>
+  /** Borra el sobre de este almacén para siempre. Solo lo ofrecen los almacenes del propio dispositivo. */
+  borrar?(): Promise<void>
   /** Id de la persona dueña de la bóveda, si el almacén lo conoce. Se autentica junto al sobre (AAD). */
   readonly usuario?: string
 }

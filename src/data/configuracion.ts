@@ -78,7 +78,9 @@ export function leerConfiguracion(almacenamiento: Almacenamiento = localStorage)
 }
 
 /** El valor que el instalador sugiere: Supabase si el despliegue trae sus variables; si no, el modo de ejemplo de siempre. */
-export function sugerirDesdeEntorno(env: EntornoSugerido): Configuracion {
+export function sugerirDesdeEntorno(env: EntornoSugerido, nativo = false): Configuracion {
+  // App de las tiendas: los datos se quedan cifrados en el móvil
+  if (nativo) return { proveedor: 'local', parametros: {} }
   const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: clave } = env
   if (url && clave) return { proveedor: 'supabase', parametros: { url, clave } }
   return { proveedor: 'demo', parametros: {} }

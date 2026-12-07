@@ -2,19 +2,17 @@
 
 La app nativa es la misma web empaquetada con Capacitor (`android/`, `ios/`, `capacitor.config.ts`). Identificador en las tiendas: `io.github.criisspl.finanzas` (no se puede cambiar tras la primera subida).
 
+En la app nativa **no hay cuentas ni servidor**: los datos se guardan cifrados solo en el móvil de cada persona. Para cambiar de móvil, «Descargar copia cifrada» en Ajustes e importarla en el nuevo.
+
 ## 0. Una vez, antes de nada
 
-1. **Supabase de producción** (Authentication → URL Configuration):
-   - *Site URL*: la web publicada (p. ej. `https://tu-dominio`).
-   - *Redirect URLs*: añade `io.github.criisspl.finanzas://acceso` y la URL de la web.
-2. **Migraciones**: aplica `20261207194000_politicas_por_operacion` y `20261207210000_borrar_mi_cuenta` (esta última hace funcionar «Borrar mi cuenta», obligatorio en las dos tiendas).
-3. **Política de privacidad**: en `public/privacidad.html` cambia `NOMBRE_RESPONSABLE` y `CORREO_DE_CONTACTO`, y publica la web (Vercel). Su URL (`https://tu-dominio/privacidad.html`) es la que piden las tiendas; `#borrar-cuenta` es la URL de borrado que pide Google.
+**Política de privacidad**: en `public/privacidad.html` cambia `NOMBRE_RESPONSABLE` y `CORREO_DE_CONTACTO`, y publica la web (Vercel). Su URL (`https://tu-dominio/privacidad.html`) es la que piden las tiendas.
 
 ## 1. Build
 
 ```bash
 npm ci
-npm run build:movil   # build con el Supabase de producción preseleccionado (.env.movil) + cap sync
+npm run build:movil   # build + cap sync
 npm run android       # abre Android Studio
 npm run ios           # abre Xcode (solo en Mac)
 ```
@@ -30,8 +28,8 @@ Iconos y pantalla de inicio salen de `assets/`; para regenerarlos: `npx @capacit
 3. Crea la app, sube el `.aab` a **Prueba cerrada** y añade al menos **12 personas** que la tengan instalada **14 días seguidos**. Es obligatorio para cuentas personales nuevas antes de poder pasar a producción.
 4. Rellena *Contenido de la app*:
    - Política de privacidad: la URL de arriba.
-   - **Seguridad de los datos**: recoge *dirección de correo* (gestión de la cuenta, no se comparte) e *información financiera* (funcionalidad de la app, no se comparte); los datos se cifran en tránsito; la persona puede pedir el borrado (URL `…/privacidad.html#borrar-cuenta`).
-   - Acceso a la app: explica que se puede entrar sin cuenta eligiendo «Datos de ejemplo».
+   - **Seguridad de los datos**: «La app no recoge ni comparte datos de usuario». Es verdad: nada sale del móvil.
+   - Acceso a la app: no hace falta cuenta.
    - Anuncios: no. Público objetivo: mayores de 18. Clasificación de contenido: cuestionario (todo «no»).
    - Categoría *Finanzas*: Google pedirá la declaración de apps financieras; marca que **no** ofrece préstamos ni servicios financieros, solo gestión de presupuesto personal.
 5. Ficha: nombre, descripción corta (80) y larga, icono 512×512 (`assets/icon-only.png` reducido), gráfico destacado 1024×500 y al menos 2 capturas del móvil.
@@ -44,14 +42,13 @@ Iconos y pantalla de inicio salen de `assets/`; para regenerarlos: `npx @capacit
 3. En [App Store Connect](https://appstoreconnect.apple.com) crea la app con el bundle ID `io.github.criisspl.finanzas`.
 4. En Xcode: destino *Any iOS Device* → *Product → Archive* → *Distribute App → App Store Connect*. Pruébala primero en **TestFlight**.
 5. Rellena:
-   - URL de política de privacidad y **etiqueta de privacidad**: *Correo* e *Información financiera*, vinculados a la persona, no usados para rastreo.
+   - URL de política de privacidad y **etiqueta de privacidad**: «Datos no recopilados». El proyecto ya lleva `PrivacyInfo.xcprivacy` (sin rastreo; UserDefaults con motivo CA92.1).
    - **Cumplimiento de exportación**: la app usa cifrado (AES-GCM de Web Crypto, del sistema) para proteger los datos de la persona. Responde el cuestionario según [la guía de Apple](https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance); con algoritmos estándar normalmente basta la declaración, sin documentación extra.
-   - **Notas para la revisión**: «Se puede probar sin cuenta: en la primera pantalla elige “Datos de ejemplo”. Con cuenta, el acceso es por enlace mágico al correo. Se borra la cuenta desde el final de la pantalla principal (“Borrar mi cuenta”).»
+   - **Notas para la revisión**: «No hay cuentas: todo se guarda cifrado en el dispositivo. Para probarla rápido, en la primera pantalla elige “Datos de ejemplo”.»
    - Capturas de iPhone 6,9" (y iPad si no la limitas a iPhone), descripción, palabras clave, categoría *Finanzas*, edad 4+.
 6. *Enviar para revisión* (suele tardar 1–3 días).
 
 ## Ojo
 
-- **Enlace mágico**: hay que abrirlo en el mismo móvil donde está la app. Al pulsarlo, el móvil pregunta si abrirlo con «Gestor de finanzas».
-- La contraseña de la bóveda no se puede recuperar: dilo en la descripción para evitar reseñas de «perdí mis datos».
-- Android no hace copias en la nube de los datos de la app (`allowBackup=false`): para cambiar de móvil, «Descargar copia cifrada» en Ajustes o usar Supabase.
+- La contraseña no se puede recuperar y los datos no están en ningún servidor: dilo en la descripción («si desinstalas la app sin descargar una copia, pierdes los datos») para evitar reseñas de «perdí mis datos».
+- Apple a veces rechaza apps que son «una web metida en una app» (guideline 4.2). Que funcione sin conexión y guarde en el dispositivo ayuda.

@@ -1,7 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { Capacitor } from '@capacitor/core'
-import { urlRetorno } from '../data/enlaceAcceso.ts'
 
 /** Inicio de sesión sin contraseña: Supabase envía un enlace mágico al correo. */
 export function Acceso({ db }: { db: SupabaseClient }) {
@@ -11,7 +9,7 @@ export function Acceso({ db }: { db: SupabaseClient }) {
   async function enviar(e: FormEvent) {
     e.preventDefault()
     setEstado('enviando')
-    const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: urlRetorno(Capacitor.isNativePlatform(), window.location.origin) } })
+    const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } })
     setEstado(error ? 'error' : 'enviado')
   }
 

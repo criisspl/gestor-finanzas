@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { guardarConfiguracion, validarParametros, type Configuracion } from '../data/configuracion.ts'
-import { buscarProveedor, PROVEEDORES } from '../data/proveedores/index.ts'
+import { Capacitor } from '@capacitor/core'
+import { proveedoresDisponibles } from '../data/proveedores/index.ts'
 
 /**
  * Dónde guarda cada persona sus datos. Primer arranque y acceso desde Ajustes.
@@ -15,7 +16,8 @@ export function Instalacion({ sugerida, onGuardar, onCancelar }: {
   const [parametros, setParametros] = useState<Record<string, string>>({ ...sugerida.parametros })
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [fallo, setFallo] = useState<string | null>(null)
-  const proveedor = buscarProveedor(id) ?? PROVEEDORES[0]
+  const disponibles = proveedoresDisponibles(Capacitor.isNativePlatform())
+  const proveedor = disponibles.find((p) => p.id === id) ?? disponibles[0]
 
   function enviar(e: FormEvent) {
     e.preventDefault()
@@ -35,7 +37,7 @@ export function Instalacion({ sugerida, onGuardar, onCancelar }: {
       <p className="sub">Tú decides. Puedes cambiarlo más tarde desde Ajustes; los datos ya guardados no se mueven solos de un sitio a otro.</p>
       <fieldset className="opciones">
         <legend className="sr">Dónde guardar los datos</legend>
-        {PROVEEDORES.map((p) => (
+        {disponibles.map((p) => (
           <label key={p.id} className="opcion">
             <input type="radio" name="proveedor" value={p.id} checked={p.id === proveedor.id} onChange={() => { setId(p.id); setErrores({}) }} />
             <span>
