@@ -34,3 +34,11 @@ export function parsearImporte(texto: string): number | null {
       : Number(limpio)
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : null
 }
+
+/** Como `parsearImporte`, pero admite signo menos (también «−» y «–»): para saldos en descubierto o un mes en el que faltó. */
+export function parsearImporteConSigno(texto: string): number | null {
+  const t = texto.trim().replace(/^[−–—]/, '-')
+  if (!t.startsWith('-')) return parsearImporte(t)
+  const n = parsearImporte(t.slice(1))
+  return n === null ? null : n === 0 ? 0 : -n
+}

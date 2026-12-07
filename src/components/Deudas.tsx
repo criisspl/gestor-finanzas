@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { mesDeFecha } from '../domain/ciclo.ts'
-import { estaSaldada, pagadoDe, pagosDe, restanteDe, totalesDeudas } from '../domain/deudas.ts'
+import { estaSaldada, pagadoDe, pagosDe, partidaSugerida, restanteDe, totalesDeudas } from '../domain/deudas.ts'
 import { euros, hoy, parsearImporte } from '../domain/formato.ts'
 import { ordenarPartidas } from '../domain/partidas.ts'
 import {
@@ -178,9 +178,10 @@ function FormularioPago({ deuda, quedan, partidas, diaInicio, onGuardar, onCance
 }) {
   const [importe, setImporte] = useState(String(quedan).replace('.', ','))
   const [fecha, setFecha] = useState(hoy())
-  const [partida, setPartida] = useState('')
   const [aviso, setAviso] = useState<string | null>(null)
   const delMes = ordenarPartidas(partidas.filter((x) => x.mes === mesDeFecha(fecha, diaInicio)))
+  // Se preselecciona la partida que se llama como la deuda (p. ej. «Préstamo coche» → «Cuota préstamo»)
+  const [partida, setPartida] = useState(() => partidaSugerida(deuda.nombre, delMes)?.id ?? '')
   // Si al cambiar la fecha la partida elegida es de otro mes, se queda sin partida
   const partidaValida = delMes.some((x) => x.id === partida) ? partida : ''
 

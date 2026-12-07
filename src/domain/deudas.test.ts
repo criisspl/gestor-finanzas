@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { cobrosPendientes, estaSaldada, pagadoDe, pagosDe, restanteDe, totalCobros, totalesDeudas } from './deudas.ts'
-import type { Cobro, Deuda, PagoDeuda } from './tipos.ts'
+import { cobrosPendientes, estaSaldada, pagadoDe, pagosDe, partidaSugerida, restanteDe, totalCobros, totalesDeudas } from './deudas.ts'
+import type { Cobro, Deuda, PagoDeuda, Partida } from './tipos.ts'
 
 const deuda = (d: Partial<Deuda> & Pick<Deuda, 'id'>): Deuda => ({ nombre: d.id, detalle: null, importe: 100, estado: null, estadoTexto: null, ...d })
 const pago = (deuda: string, importe: number, fecha = '2026-11-05'): PagoDeuda => ({ id: `${deuda}${importe}${fecha}`, deuda, importe, fecha, gasto: null })
@@ -52,5 +52,20 @@ describe('cobros', () => {
   })
   it('suma a céntimos', () => {
     expect(totalCobros([cobro({ id: 'a', importe: 0.1 }), cobro({ id: 'b', importe: 0.2 })])).toBe(0.3)
+  })
+})
+
+describe('partidaSugerida', () => {
+  const pt = (id: string, nombre: string): Partida => ({ id, mes: '2026-11', nombre, detalle: null, importe: 50, variable: false, orden: 1 })
+  const partidas = [pt('a', 'Comida'), pt('b', 'Cuota préstamo'), pt('c', 'Klarna')]
+
+  it('elige la partida que comparte una palabra con la deuda, sin mirar tildes ni mayúsculas', () => {
+    expect(partidaSugerida('Préstamo coche', partidas)?.id).toBe('b')
+    expect(partidaSugerida('KLARNA zapatillas', partidas)?.id).toBe('c')
+  })
+
+  it('no sugiere nada con palabras cortas o sin coincidencias', () => {
+    expect(partidaSugerida('A Ana', partidas)).toBeNull()
+    expect(partidaSugerida('Hacienda', partidas)).toBeNull()
   })
 })

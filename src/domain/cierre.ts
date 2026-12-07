@@ -1,7 +1,11 @@
 import { inicioDe } from './ciclo.ts'
-import { consumo, gastadoEn } from './partidas.ts'
+import { euros } from './formato.ts'
+import { consumo, gastadoEn, pendientesPago } from './partidas.ts'
 import { redondear } from './reglas.ts'
-import { DATOS_MES_VACIO, type Cuenta, type DatosMes, type GastoVariable, type Meses, type Partida } from './tipos.ts'
+import {
+  DATOS_MES_VACIO,
+  type Cobro, type Cuenta, type DatosMes, type Deuda, type GastoFijo, type GastoVariable, type Meses, type NuevaDeuda, type NuevaPartida, type Partida, type Recibos,
+} from './tipos.ts'
 
 /** Todo lo que hace falta para calcular el arrastre entre meses. */
 export interface DatosCiclo {
@@ -106,5 +110,98 @@ export function planTraspasos(cuentas: Cuenta[], partidas: Partida[], nomina: nu
     transferir,
     seQueda: { cuenta: principal, partidas: de(principal), total: redondear(disponible - aOtras) },
     sinAsignar: redondear(disponible - total(partidas)),
+  }
+}
+
+/** Lo que se rellena en «Ha llegado la nómina», además de nómina, sobrante y saldos. */
+export interface EntradaCierre extends Cierre {
+  /** Gasto fijo nuevo que empieza este mes (cuenta como esencial). */
+  fijoNuevo?: { nombre: string; importe: number }
+  deudaNueva?: { nombre: string; importe: number; detalle: string | null }
+}
+
+/** Contexto que hace falta para preparar el cierre de un mes. */
+export interface ContextoCierre {
+  ciclo: DatosCiclo
+  fijos: GastoFijo[]
+  recibos: Recibos
+  cobros: Cobro[]
+  cuentas: Cuenta[]
+  deudas: Deuda[]
+}
+
+/** Todos los cambios que provoca guardar «Ha llegado la nómina». */
+export interface PlanCierre {
+  datos: DatosMes
+  partidasNuevas: NuevaPartida[]
+  partidasCambiadas: Partida[]
+  /** Cobros pendientes del mes anterior, ya con el mes nuevo. */
+  cobrosMovidos: Cobro[]
+  fijoNuevo: Omit<GastoFijo, 'id'> | null
+  deudasNuevas: NuevaDeuda[]
+  deudasCambiadas: Deuda[]
+  /** Qué se ha hecho, para enseñárselo a la persona. */
+  resumen: string[]
+}
+
+const nombreDescubierto = (c: Cuenta) => `Descubierto ${c.nombre}`
+const nombreSaldar = (c: Cuenta) => `Saldar descubierto ${c.nombre}`
+const igual = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+
+/**
+ * Prepara el cierre de un mes sin tocar nada. La primera vez que se apunta la nómina, el mes hereda del anterior
+ * los recibos sin pagar (como partidas) y los cobros pendientes; si no se apunta el sobrante, se calcula sumando
+ * esos recibos (se supone que estaban presupuestados en una partida del mes anterior). Una cuenta en negativo crea
+ * (o actualiza) la partida para saldarla y la deuda correspondiente.
+ */
+export function prepararCierre(mes: string, entrada: EntradaCierre, ctx: ContextoCierre): PlanCierre {
+  const actual = datosMes(ctx.ciclo.meses, mes)
+  const resumen: string[] = []
+  const partidasMes = ctx.ciclo.partidas.filter((p) => p.mes === mes)
+  let orden = partidasMes.reduce((m, p) => Math.max(m, p.orden), 0)
+  const partidasNuevas: NuevaPartida[] = []
+  const partidasCambiadas: Partida[] = []
+  let cobrosMovidos: Cobro[] = []
+  let sobrante = entrada.sobrante
+
+  const lista = listaMeses(ctx.ciclo.partidas, ctx.ciclo.meses)
+  const anterior = lista.filter((m) => m < mes).pop()
+  if (entrada.nomina !== undefined && !actual.nominaRecibida && anterior) {
+    const { pendientes, total } = pendientesPago(ctx.fijos, ctx.recibos, anterior)
+    for (const f of pendientes) {
+      partidasNuevas.push({ mes, nombre: `Pendiente: ${f.nombre}`, detalle: 'Recibo sin pagar del mes anterior', importe: f.importe, variable: false, orden: ++orden, cuenta: ctx.cuentas[0]?.id ?? null })
+    }
+    cobrosMovidos = ctx.cobros.filter((c) => c.mes === anterior && !c.cobrado).map((c) => ({ ...c, mes }))
+    if (sobrante === undefined && actual.arrastreReal === null) sobrante = redondear(sobranteDe(anterior, ctx.ciclo) + total)
+    if (pendientes.length) resumen.push(`${pendientes.length} recibo(s) sin pagar pasados a este mes`)
+    if (cobrosMovidos.length) resumen.push(`${cobrosMovidos.length} cobro(s) pendientes pasados a este mes`)
+  }
+
+  const deudasNuevas: NuevaDeuda[] = []
+  const deudasCambiadas: Deuda[] = []
+  for (const [id, saldo] of Object.entries(entrada.saldos)) {
+    const cuenta = ctx.cuentas.find((c) => c.id === id)
+    if (!cuenta || saldo >= 0) continue
+    const falta = redondear(-saldo)
+    const partida = partidasMes.find((p) => igual(p.nombre, nombreSaldar(cuenta)))
+    if (!partida) partidasNuevas.push({ mes, nombre: nombreSaldar(cuenta), detalle: null, importe: falta, variable: false, orden: ++orden, cuenta: id })
+    else if (partida.importe !== falta) partidasCambiadas.push({ ...partida, importe: falta })
+    const deuda = ctx.deudas.find((d) => igual(d.nombre, nombreDescubierto(cuenta)))
+    if (!deuda) deudasNuevas.push({ nombre: nombreDescubierto(cuenta), detalle: 'Se salda con la nómina', importe: falta, estado: null, estadoTexto: null })
+    else if (deuda.importe !== falta) deudasCambiadas.push({ ...deuda, importe: falta })
+    resumen.push(`Descubierto en ${cuenta.nombre}: ${euros(falta)} a saldar`)
+  }
+
+  const fijoNuevo = entrada.fijoNuevo ? { tipo: 'fijo' as const, nombre: entrada.fijoNuevo.nombre, importe: entrada.fijoNuevo.importe, categoria: 'esencial' as const } : null
+  if (fijoNuevo) resumen.push('Gasto fijo anotado')
+  if (entrada.deudaNueva) {
+    deudasNuevas.push({ ...entrada.deudaNueva, estado: null, estadoTexto: null })
+    resumen.push('Deuda anotada')
+  }
+  if (entrada.nomina !== undefined) resumen.unshift('Nómina anotada')
+
+  return {
+    datos: aplicarCierre(actual, { nomina: entrada.nomina, sobrante, saldos: entrada.saldos }),
+    partidasNuevas, partidasCambiadas, cobrosMovidos, fijoNuevo, deudasNuevas, deudasCambiadas, resumen,
   }
 }

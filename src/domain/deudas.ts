@@ -1,5 +1,5 @@
 import { redondear } from './reglas.ts'
-import type { Cobro, Deuda, PagoDeuda } from './tipos.ts'
+import type { Cobro, Deuda, PagoDeuda, Partida } from './tipos.ts'
 
 /** Lo ya pagado de una deuda, a céntimos. */
 export const pagadoDe = (deuda: Pick<Deuda, 'id'>, pagos: PagoDeuda[]): number =>
@@ -31,3 +31,11 @@ export function totalesDeudas(deudas: Deuda[], pagos: PagoDeuda[]): TotalesDeuda
 export const cobrosPendientes = (cobros: Cobro[], mes: string): Cobro[] => cobros.filter((c) => c.mes === mes && !c.cobrado)
 
 export const totalCobros = (cobros: Cobro[]): number => redondear(cobros.reduce((a, c) => a + c.importe, 0))
+
+const sinTildes = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+/** Partida que parece la de esta deuda: comparte con su nombre alguna palabra de 4 letras o más. Si no hay, null. */
+export function partidaSugerida(nombreDeuda: string, partidas: Partida[]): Partida | null {
+  const palabras = sinTildes(nombreDeuda).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 4)
+  return partidas.find((p) => palabras.some((w) => sinTildes(p.nombre).includes(w))) ?? null
+}
