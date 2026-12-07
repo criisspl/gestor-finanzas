@@ -1,0 +1,7 @@
+# Cabeceras de seguridad para Netlify y Cloudflare Pages (Vercel usa vercel.json).
+# frame-ancestors no funciona en la <meta> CSP: tiene que ir como cabecera. Se suma a la política de la <meta>.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
