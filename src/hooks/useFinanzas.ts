@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { AjusteSaldo, Repositorio } from '../data/repositorio'
 import { PATRIMONIO_VACIO } from '../data/repositorio'
 import { ConflictoBoveda } from '../data/boveda.ts'
-import { ajustarSaldo as ajustarSaldoPuro } from '../domain/cierre.ts'
+import { ajustarSaldo as ajustarSaldoPuro, type PlanCierre } from '../domain/cierre.ts'
 import { mesDeFecha } from '../domain/ciclo.ts'
 import { hoy } from '../domain/formato.ts'
 import { marcarRecibo as marcarReciboPuro } from '../domain/partidas.ts'
@@ -189,6 +189,42 @@ export function useFinanzas(repo: Repositorio) {
       return mes
     })
 
+  /**
+   * Aplica «Ha llegado la nómina»: datos del mes, partidas heredadas o para saldar descubiertos, cobros que pasan
+   * al mes, gasto fijo y deudas nuevas. Son varios guardados: la pantalla se actualiza tras cada uno, así que si
+   * falla uno a medias se ve lo que sí se guardó.
+   */
+  const cerrarMes = (mes: string, plan: PlanCierre) =>
+    intentar(async () => {
+      await repo.guardarMes(mes, plan.datos)
+      setMeses((prev) => ({ ...prev, [mes]: plan.datos }))
+      for (const p of plan.partidasNuevas) {
+        const nueva = await repo.crearPartida(p)
+        setPartidas((prev) => [...prev, nueva])
+      }
+      for (const p of plan.partidasCambiadas) {
+        await repo.actualizarPartida(p)
+        setPartidas((prev) => prev.map((x) => (x.id === p.id ? p : x)))
+      }
+      for (const c of plan.cobrosMovidos) {
+        await repo.actualizarCobro(c)
+        setCobros((prev) => prev.map((x) => (x.id === c.id ? c : x)))
+      }
+      if (plan.fijoNuevo) {
+        const fijo = await repo.crearMovimiento(plan.fijoNuevo)
+        setMovimientos((prev) => [...prev, fijo])
+      }
+      for (const d of plan.deudasNuevas) {
+        const nueva = await repo.crearDeuda(d)
+        setDeudas((prev) => [...prev, nueva])
+      }
+      for (const d of plan.deudasCambiadas) {
+        await repo.actualizarDeuda(d)
+        setDeudas((prev) => prev.map((x) => (x.id === d.id ? d : x)))
+      }
+      return plan.resumen
+    })
+
   const crearDeuda = (d: NuevaDeuda) =>
     intentar(async () => {
       const nueva = await repo.crearDeuda(d)
@@ -285,7 +321,7 @@ export function useFinanzas(repo: Repositorio) {
     movimientos, notas, patrimonio, partidas, recibos, ajustes, meses, deudas, pagos, cobros, cargando, error,
     crear, actualizar, borrar, crearNota, actualizarNota, borrarNota, guardarPatrimonio,
     crearPartida, actualizarPartida, borrarPartida, marcarRecibo,
-    apuntarGasto, borrarGasto, guardarAjustes, guardarMes, crearMes,
+    apuntarGasto, borrarGasto, guardarAjustes, guardarMes, cerrarMes, crearMes,
     crearDeuda, actualizarDeuda, borrarDeuda, pagarDeuda, borrarPago, crearCobro, actualizarCobro, borrarCobro, cobrar,
   }
 }

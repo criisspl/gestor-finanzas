@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { euros, moverMes, parsearImporte } from './formato'
+import { euros, moverMes, parsearImporte, parsearImporteConSigno } from './formato'
 
 describe('parsearImporte', () => {
   it.each([
@@ -28,5 +28,19 @@ describe('moverMes', () => {
 describe('euros', () => {
   it('separa los miles también con 4 cifras', () => {
     expect(euros(1250).replace(/\s/g, ' ')).toBe('1.250,00 €')
+  })
+})
+
+describe('parsearImporteConSigno', () => {
+  it.each([
+    ['-283', -283],
+    ['−89,13', -89.13],
+    ['– 1.250 €', -1250],
+    ['50', 50],
+    ['-0', 0],
+    ['-', null],
+    ['--5', null],
+  ])('%s → %s', (texto, esperado) => {
+    expect(parsearImporteConSigno(texto)).toBe(esperado)
   })
 })

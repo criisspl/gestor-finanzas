@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { aplicarCierre, arrastre, ajustarSaldo, copiarPartidas, planTraspasos, sobranteDe, type DatosCiclo } from './cierre.ts'
-import { DATOS_MES_VACIO, type Cuenta, type GastoVariable, type Partida } from './tipos.ts'
+import { aplicarCierre, arrastre, ajustarSaldo, copiarPartidas, planTraspasos, prepararCierre, sobranteDe, type ContextoCierre, type DatosCiclo } from './cierre.ts'
+import { DATOS_MES_VACIO, type Cobro, type Cuenta, type Deuda, type GastoFijo, type GastoVariable, type Partida } from './tipos.ts'
 
 const partida = (p: Partial<Partida> & Pick<Partida, 'id' | 'mes'>): Partida => ({
   nombre: p.id, detalle: null, importe: 100, variable: false, orden: 1, ...p,
@@ -104,5 +104,54 @@ describe('planTraspasos', () => {
 
   it('sin cuentas no hay plan', () => {
     expect(planTraspasos([], ps, 1000, 0)).toBeNull()
+  })
+})
+
+describe('prepararCierre', () => {
+  const fijo = (id: string, importe: number): GastoFijo => ({ id, tipo: 'fijo', nombre: id, importe, categoria: 'esencial' })
+  const cobro = (id: string, mes: string, cobrado = false): Cobro => ({ id, mes, nombre: id, detalle: null, importe: 30, cobrado, fechaCobro: null })
+  const ctx = (extra: Partial<ContextoCierre> = {}): ContextoCierre => ({
+    ciclo: base(), fijos: [fijo('luz', 40), fijo('agua', 20)], recibos: { '2026-10': ['agua'] }, cobros: [], cuentas, deudas: [], ...extra,
+  })
+
+  it('al apuntar la nómina hereda los recibos sin pagar y los cobros pendientes del mes anterior', () => {
+    const c = ctx({ cobros: [cobro('bizum', '2026-10'), cobro('ya', '2026-10', true)] })
+    const plan = prepararCierre('2026-11', { nomina: 1100, saldos: {} }, c)
+    expect(plan.partidasNuevas).toEqual([
+      { mes: '2026-11', nombre: 'Pendiente: luz', detalle: 'Recibo sin pagar del mes anterior', importe: 40, variable: false, orden: 2, cuenta: 'n' },
+    ])
+    expect(plan.cobrosMovidos).toEqual([{ ...cobro('bizum', '2026-11') }])
+    // Sobrante de octubre (900) más el recibo que pasa a noviembre
+    expect(plan.datos).toMatchObject({ nomina: 1100, nominaRecibida: true, arrastreReal: 940 })
+  })
+
+  it('no vuelve a heredar si la nómina ya estaba apuntada, y respeta el sobrante apuntado', () => {
+    const yaCobrada = ctx({ ciclo: base({ meses: { '2026-11': { ...DATOS_MES_VACIO, nominaRecibida: true, nomina: 1000 } } }) })
+    expect(prepararCierre('2026-11', { nomina: 1050, saldos: {} }, yaCobrada).partidasNuevas).toEqual([])
+    expect(prepararCierre('2026-11', { nomina: 1100, sobrante: -50, saldos: {} }, ctx()).datos.arrastreReal).toBe(-50)
+  })
+
+  it('una cuenta en descubierto crea la partida para saldarlo y la deuda', () => {
+    const plan = prepararCierre('2026-11', { saldos: { g: -283 } }, ctx())
+    expect(plan.partidasNuevas).toEqual([
+      { mes: '2026-11', nombre: 'Saldar descubierto Cuenta gastos', detalle: null, importe: 283, variable: false, orden: 2, cuenta: 'g' },
+    ])
+    expect(plan.deudasNuevas).toEqual([{ nombre: 'Descubierto Cuenta gastos', detalle: 'Se salda con la nómina', importe: 283, estado: null, estadoTexto: null }])
+  })
+
+  it('si ya existen, actualiza la partida y la deuda del descubierto', () => {
+    const saldar = partida({ id: 's', mes: '2026-11', nombre: 'Saldar descubierto Cuenta gastos', importe: 100 })
+    const deuda: Deuda = { id: 'd', nombre: 'Descubierto Cuenta gastos', detalle: null, importe: 100, estado: null, estadoTexto: null }
+    const plan = prepararCierre('2026-11', { saldos: { g: -150 } }, ctx({ ciclo: base({ partidas: [saldar] }), deudas: [deuda] }))
+    expect(plan.partidasNuevas).toEqual([])
+    expect(plan.partidasCambiadas).toEqual([{ ...saldar, importe: 150 }])
+    expect(plan.deudasCambiadas).toEqual([{ ...deuda, importe: 150 }])
+  })
+
+  it('anota el gasto fijo y la deuda nuevos', () => {
+    const plan = prepararCierre('2026-11', { saldos: {}, fijoNuevo: { nombre: 'Gimnasio', importe: 30 }, deudaNueva: { nombre: 'Préstamo', importe: 500, detalle: null } }, ctx())
+    expect(plan.fijoNuevo).toEqual({ tipo: 'fijo', nombre: 'Gimnasio', importe: 30, categoria: 'esencial' })
+    expect(plan.deudasNuevas).toEqual([{ nombre: 'Préstamo', importe: 500, detalle: null, estado: null, estadoTexto: null }])
+    expect(plan.datos).toEqual(DATOS_MES_VACIO)
   })
 })

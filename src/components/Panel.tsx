@@ -1,8 +1,8 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Repositorio } from '../data/repositorio'
 import { useFinanzas } from '../hooks/useFinanzas'
 import { calcularReglas, resumirMes } from '../domain/reglas'
-import { arrastre, datosMes, ingresoDe, listaMeses, planTraspasos, type DatosCiclo } from '../domain/cierre.ts'
+import { arrastre, datosMes, ingresoDe, listaMeses, planTraspasos, prepararCierre, type DatosCiclo } from '../domain/cierre.ts'
 import { diasDesdeInicio, fechaEnMes, mesDeFecha } from '../domain/ciclo.ts'
 import { hoy, moverMes, nombreMes } from '../domain/formato.ts'
 import { cobrosPendientes, totalCobros } from '../domain/deudas.ts'
@@ -17,6 +17,8 @@ import { PatrimonioAcumulado } from './PatrimonioAcumulado'
 import { RecibosDelMes } from './RecibosDelMes'
 import { Pestanas } from './Pestanas'
 import { Traspasos } from './Traspasos'
+import { LoQueQueda } from './LoQueQueda'
+import { Vistas, type Vista } from './Vistas'
 import { ResumenCuentas } from './ResumenCuentas'
 import { CambiarContrasena } from './CambiarContrasena'
 import type { OrigenDatos } from './CopiaDatos.tsx'
@@ -41,6 +43,8 @@ export function Panel({ repo, onCambiarAlmacenamiento, origen, onImportado }: { 
   const actual = mesDeFecha(hoy(), dia)
   const [elegido, setElegido] = useState<string | null>(null)
   const [cierreAbierto, setCierreAbierto] = useState(false)
+  const [vista, setVista] = useState<Vista>('movimientos')
+  const [hecho, setHecho] = useState<string | null>(null)
   const mes = elegido ?? actual
 
   const ingresos = f.movimientos.filter((m): m is Ingreso => m.tipo === 'ingreso')
@@ -95,13 +99,22 @@ export function Panel({ repo, onCambiarAlmacenamiento, origen, onImportado }: { 
 
   const cuentas = f.ajustes.cuentas
   const automatico = mes === actual && !datos.nominaRecibida && diasDesdeInicio(mes, dia, hoy()) <= DIAS_CIERRE
-  const cierre = (automatico || cierreAbierto) ? (
+  const cerrar = async (entrada: Parameters<typeof prepararCierre>[1]) => {
+    const plan = prepararCierre(mes, entrada, { ciclo, fijos, recibos: f.recibos, cobros: f.cobros, cuentas, deudas: f.deudas })
+    const resumenCierre = await f.cerrarMes(mes, plan)
+    if (resumenCierre) setHecho(resumenCierre.join(' · ') || 'Guardado')
+    return resumenCierre
+  }
+  const cierre = (automatico || cierreAbierto) && (
     <Suspense fallback={cargandoSeccion}>
       <CierreMes key={mes} nombreMes={nombreMes(mes).toLowerCase()} datos={datos} cuentas={cuentas} nominaPrevista={ingresoMes}
-        onGuardar={f.guardarMes.bind(null, mes)} onCerrar={() => setCierreAbierto(false)} />
+        onGuardar={cerrar} onCerrar={() => setCierreAbierto(false)} />
     </Suspense>
-  ) : (
-    <button type="button" className="anadir" onClick={() => setCierreAbierto(true)}>¿Ha llegado la nómina de {nombreMes(mes).toLowerCase()}? Apuntarla aquí</button>
+  )
+  const botonCierre = !cierre && (
+    <button type="button" className="anadir" onClick={() => { setCierreAbierto(true); setVista('traspasos'); setHecho(null) }}>
+      ¿Ha llegado la nómina de {nombreMes(mes).toLowerCase()}? Apuntarla aquí
+    </button>
   )
   const arrastreMes = arrastre(mes, ciclo)
   const plan = datos.nominaRecibida ? planTraspasos(cuentas, partidasMes, ingresoMes, arrastreMes) : null
@@ -110,48 +123,67 @@ export function Panel({ repo, onCambiarAlmacenamiento, origen, onImportado }: { 
     <ResumenCuentas cuentaNomina={cuentas[0].nombre} saldo={datos.saldos[cuentas[0].id] ?? null} falta={pendientesPago(fijos, f.recibos, mes).total}
       porCobrar={totalCobros(cobrosPendientes(f.cobros, mes))} />
   )
+  const panel = (id: Vista, contenido: ReactNode) => vista === id && (
+    <div className="vista" role="tabpanel" id={`vista-${id}`} aria-labelledby={`tab-${id}`}>{contenido}</div>
+  )
 
   return (
     <>
       {error}
       <Pestanas meses={pestanas} activo={mes} siguiente={siguiente} onElegir={setElegido}
         onAdelantar={async () => { if (await f.crearMes(siguiente, copiarDe)) setElegido(siguiente) }} />
-      {cierre}
-      {traspasos}
-      {cuentasResumen}
-      <Suspense fallback={cargandoSeccion}>
-        <Cobros mes={mes} cobros={f.cobros} onCrear={f.crearCobro} onActualizar={f.actualizarCobro} onBorrar={f.borrarCobro} onCobrar={f.cobrar} />
-      </Suspense>
-      <Resumen resumen={resumen} mes={mes} />
-      <Reglas reglas={reglas} />
-      <Suspense fallback={cargandoSeccion}>
-        <Reparto mes={mes} partidas={partidasMes} gastos={todosGastos} ingreso={resumen.ingreso} diaInicio={dia} cuentas={f.ajustes.cuentas}
-          onCrear={f.crearPartida} onActualizar={f.actualizarPartida} onBorrar={f.borrarPartida} />
-      </Suspense>
-      <RecibosDelMes fijos={fijos} recibos={f.recibos} mes={mes} onMarcar={f.marcarRecibo} />
-      <Suspense fallback={cargandoSeccion}>
-        <Deudas deudas={f.deudas} pagos={f.pagos} partidas={f.partidas} diaInicio={dia} onCrear={f.crearDeuda} onActualizar={f.actualizarDeuda}
-          onBorrar={f.borrarDeuda} onPagar={f.pagarDeuda} onBorrarPago={f.borrarPago} />
-      </Suspense>
-      <Suspense fallback={cargandoSeccion}>
-        <Notas notas={f.notas} onCrear={f.crearNota} onActualizar={f.actualizarNota} onBorrar={f.borrarNota} />
-      </Suspense>
-      <ApuntarGasto partidas={f.partidas} diaInicio={dia} cuentas={f.ajustes.cuentas} onApuntar={async (m) => {
-        const nuevo = await f.apuntarGasto(m)
-        if (nuevo?.tipo === 'gasto') setElegido(mesDeFecha(nuevo.fecha, dia))
-        return nuevo
-      }} />
-      <GastosDelMes gastos={variables} partidas={f.partidas} cuentas={f.ajustes.cuentas} mes={mes} onBorrar={f.borrarGasto} />
-      <ListaMensual tipo="ingreso" titulo="Ingresos mensuales" items={ingresos} textoVacio="Sin ingresos todavía." textoAnadir="+ Añadir ingreso"
-        onCrear={f.crear} onActualizar={f.actualizar} onBorrar={f.borrar} />
-      <ListaMensual tipo="fijo" titulo="Gastos fijos" subtitulo="Lo que pagas todos los meses. Cuentan en cada mes automáticamente."
-        items={fijos} textoVacio="Sin gastos fijos todavía." textoAnadir="+ Añadir gasto fijo"
-        onCrear={f.crear} onActualizar={f.actualizar} onBorrar={f.borrar} />
-      <PatrimonioAcumulado patrimonio={f.patrimonio} onGuardar={f.guardarPatrimonio} />
-      <Suspense fallback={cargandoSeccion}>
-        <Ajustes ajustes={f.ajustes} onGuardar={f.guardarAjustes} onCambiarAlmacenamiento={onCambiarAlmacenamiento} origen={origen} onImportado={onImportado} />
-      </Suspense>
-      {repo.cambiarContrasena && <CambiarContrasena onCambiar={repo.cambiarContrasena} />}
+      {botonCierre}
+      {hecho && <p className="estado" role="status">{hecho}</p>}
+      <Vistas activa={vista} onElegir={setVista} />
+      {panel('movimientos', <>
+        <ApuntarGasto partidas={f.partidas} diaInicio={dia} cuentas={f.ajustes.cuentas} onApuntar={async (m) => {
+          const nuevo = await f.apuntarGasto(m)
+          if (nuevo?.tipo === 'gasto') setElegido(mesDeFecha(nuevo.fecha, dia))
+          return nuevo
+        }} />
+        <LoQueQueda partidas={partidasMes} gastos={todosGastos} diaInicio={dia} />
+        <GastosDelMes gastos={variables} partidas={f.partidas} cuentas={f.ajustes.cuentas} mes={mes} onBorrar={f.borrarGasto} />
+      </>)}
+      {panel('partidas', <>
+        <Suspense fallback={cargandoSeccion}>
+          <Reparto mes={mes} partidas={partidasMes} gastos={todosGastos} ingreso={resumen.ingreso} diaInicio={dia} cuentas={f.ajustes.cuentas}
+            onCrear={f.crearPartida} onActualizar={f.actualizarPartida} onBorrar={f.borrarPartida} />
+        </Suspense>
+        <RecibosDelMes fijos={fijos} recibos={f.recibos} mes={mes} onMarcar={f.marcarRecibo} />
+        <Suspense fallback={cargandoSeccion}>
+          <Notas notas={f.notas} onCrear={f.crearNota} onActualizar={f.actualizarNota} onBorrar={f.borrarNota} />
+        </Suspense>
+        <ListaMensual tipo="ingreso" titulo="Ingresos mensuales" items={ingresos} textoVacio="Sin ingresos todavía." textoAnadir="+ Añadir ingreso"
+          onCrear={f.crear} onActualizar={f.actualizar} onBorrar={f.borrar} />
+        <ListaMensual tipo="fijo" titulo="Gastos fijos" subtitulo="Lo que pagas todos los meses. Cuentan en cada mes automáticamente."
+          items={fijos} textoVacio="Sin gastos fijos todavía." textoAnadir="+ Añadir gasto fijo"
+          onCrear={f.crear} onActualizar={f.actualizar} onBorrar={f.borrar} />
+      </>)}
+      {panel('deudas', <>
+        <Suspense fallback={cargandoSeccion}>
+          <Deudas deudas={f.deudas} pagos={f.pagos} partidas={f.partidas} diaInicio={dia} onCrear={f.crearDeuda} onActualizar={f.actualizarDeuda}
+            onBorrar={f.borrarDeuda} onPagar={f.pagarDeuda} onBorrarPago={f.borrarPago} />
+        </Suspense>
+        <Suspense fallback={cargandoSeccion}>
+          <Cobros mes={mes} cobros={f.cobros} onCrear={f.crearCobro} onActualizar={f.actualizarCobro} onBorrar={f.borrarCobro} onCobrar={f.cobrar} />
+        </Suspense>
+      </>)}
+      {panel('traspasos', <>
+        {cierre}
+        {traspasos ?? (!cierre && <p className="vacio">Cuando cobres la nómina de {nombreMes(mes).toLowerCase()}, apúntala y aquí verás cuánto transferir a cada cuenta.</p>)}
+        {cuentasResumen}
+      </>)}
+      {panel('reglas', <>
+        <Resumen resumen={resumen} mes={mes} />
+        <Reglas reglas={reglas} />
+        <PatrimonioAcumulado patrimonio={f.patrimonio} onGuardar={f.guardarPatrimonio} />
+      </>)}
+      {panel('ajustes', <>
+        <Suspense fallback={cargandoSeccion}>
+          <Ajustes ajustes={f.ajustes} onGuardar={f.guardarAjustes} onCambiarAlmacenamiento={onCambiarAlmacenamiento} origen={origen} onImportado={onImportado} />
+        </Suspense>
+        {repo.cambiarContrasena && <CambiarContrasena onCambiar={repo.cambiarContrasena} />}
+      </>)}
     </>
   )
 }
