@@ -84,7 +84,7 @@ Sin más configuración, la primera pantalla pregunta dónde guardar los datos (
 
 ### Desplegar
 
-Funciona en cualquier hosting estático (Vercel, Netlify, Cloudflare Pages). Las dos variables `VITE_SUPABASE_*` en el hosting son opcionales: solo sugieren Supabase en la instalación. Cada persona usa su propio proyecto, así que la política de contenido del build permite conexiones `https:`. Añade la URL de producción a las redirecciones de Supabase. Las cabeceras de seguridad (como `frame-ancestors`, que impide meter la app en un iframe ajeno) van en `public/_headers` (Netlify, Cloudflare Pages) y `vercel.json` (Vercel); en otro hosting, configúralas a mano.
+Funciona en cualquier hosting estático (Vercel, Netlify, Cloudflare Pages, AWS Amplify). Las dos variables `VITE_SUPABASE_*` en el hosting son opcionales: solo sugieren Supabase en la instalación. Cada persona usa su propio proyecto, así que la política de contenido del build permite conexiones `https:`. Añade la URL de producción a las redirecciones de Supabase. Las cabeceras de seguridad (como `frame-ancestors`, que impide meter la app en un iframe ajeno) van en `public/_headers` (Netlify, Cloudflare Pages) `vercel.json` (Vercel) y `customHttp.yml` (AWS Amplify, que construye con `amplify.yml`); en otro hosting, configúralas a mano.
 
 ## Scripts
 
