@@ -98,7 +98,10 @@ function teniaSesionSupabase(a: Almacenamiento): boolean {
  * Si no, quien venía usando la app la conserva sin hacer nada: sesión de Supabase (con las variables del despliegue) o datos de ejemplo.
  * Una persona nueva obtiene null y verá la instalación.
  */
-export function cargarConfiguracion(env: EntornoSugerido, almacenamiento: Almacenamiento = localStorage): Configuracion | null {
+export function cargarConfiguracion(
+  env: EntornoSugerido,
+  almacenamiento: Almacenamiento = localStorage,
+): Configuracion | null {
   const guardada = leerConfiguracion(almacenamiento)
   if (guardada) return guardada
   try {

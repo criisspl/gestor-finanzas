@@ -7,7 +7,14 @@ const inicial: Estado = {
   ...ESTADO_VACIO,
   meses: { [MES]: { nomina: 1000, nominaRecibida: true, arrastreReal: null, saldos: { c1: 500 } } },
 }
-const gasto = { tipo: 'gasto', nombre: 'Cena', importe: 30, categoria: 'ocio', fecha: '2026-11-12', cuenta: 'c1' } as unknown as Omit<GastoVariable, 'id'>
+const gasto = {
+  tipo: 'gasto',
+  nombre: 'Cena',
+  importe: 30,
+  categoria: 'ocio',
+  fecha: '2026-11-12',
+  cuenta: 'c1',
+} as unknown as Omit<GastoVariable, 'id'>
 const ajuste = { mes: MES, cuenta: 'c1', delta: -30 }
 
 describe('operaciones compuestas del repositorio en memoria', () => {
@@ -53,7 +60,12 @@ describe('operaciones compuestas del repositorio en memoria', () => {
     })
     const cobro = await repo.crearCobro({ nombre: 'Bizum', detalle: null, importe: 50, mes: MES })
     fallar = true
-    await expect(repo.actualizarCobro({ ...cobro, cobrado: true, fechaCobro: '2026-11-12' }, { mes: MES, cuenta: 'c1', delta: 50 })).rejects.toThrow()
+    await expect(
+      repo.actualizarCobro(
+        { ...cobro, cobrado: true, fechaCobro: '2026-11-12' },
+        { mes: MES, cuenta: 'c1', delta: 50 },
+      ),
+    ).rejects.toThrow()
     expect((await repo.listarCobros())[0].cobrado).toBe(false)
     expect((await repo.listarMeses())[MES].saldos.c1).toBe(500)
   })

@@ -50,10 +50,7 @@ export interface GastoVariable {
 }
 
 export type Movimiento = Ingreso | GastoFijo | GastoVariable
-export type NuevoMovimiento =
-  | Omit<Ingreso, 'id'>
-  | Omit<GastoFijo, 'id'>
-  | Omit<GastoVariable, 'id'>
+export type NuevoMovimiento = Omit<Ingreso, 'id'> | Omit<GastoFijo, 'id'> | Omit<GastoVariable, 'id'>
 
 /**
  * Una parte del reparto de la nómina de un mes, con su presupuesto. Las variables cuentan solo lo

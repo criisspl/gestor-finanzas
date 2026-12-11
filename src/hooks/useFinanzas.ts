@@ -8,8 +8,24 @@ import { hoy } from '../domain/formato.ts'
 import { marcarRecibo as marcarReciboPuro } from '../domain/partidas.ts'
 import {
   AJUSTES_POR_DEFECTO,
-  type Ajustes, type Cobro, type DatosMes, type Deuda, type GastoVariable, type Meses, type Movimiento, type Nota, type NuevaDeuda, type NuevaNota,
-  type NuevaPartida, type NuevoCobro, type NuevoMovimiento, type NuevoPagoDeuda, type PagoDeuda, type Partida, type Patrimonio, type Recibos,
+  type Ajustes,
+  type Cobro,
+  type DatosMes,
+  type Deuda,
+  type GastoVariable,
+  type Meses,
+  type Movimiento,
+  type Nota,
+  type NuevaDeuda,
+  type NuevaNota,
+  type NuevaPartida,
+  type NuevoCobro,
+  type NuevoMovimiento,
+  type NuevoPagoDeuda,
+  type PagoDeuda,
+  type Partida,
+  type Patrimonio,
+  type Recibos,
 } from '../domain/tipos.ts'
 
 /** Carga los datos de la persona y expone las operaciones para cambiarlos. */
@@ -29,8 +45,18 @@ export function useFinanzas(repo: Repositorio) {
 
   useEffect(() => {
     let vigente = true
-    Promise.all([repo.listarMovimientos(), repo.listarNotas(), repo.leerPatrimonio(), repo.listarPartidas(), repo.listarRecibos(), repo.leerAjustes(), repo.listarMeses(),
-      repo.listarDeudas(), repo.listarPagos(), repo.listarCobros()])
+    Promise.all([
+      repo.listarMovimientos(),
+      repo.listarNotas(),
+      repo.leerPatrimonio(),
+      repo.listarPartidas(),
+      repo.listarRecibos(),
+      repo.leerAjustes(),
+      repo.listarMeses(),
+      repo.listarDeudas(),
+      repo.listarPagos(),
+      repo.listarCobros(),
+    ])
       .then(([m, n, p, pt, r, aj, me, de, pa, co]) => {
         if (!vigente) return
         setMovimientos(m)
@@ -53,7 +79,7 @@ export function useFinanzas(repo: Repositorio) {
 
   // Referencia estable: crearMes depende de ella
   /** Ejecuta una escritura y traduce cualquier fallo a un mensaje para la persona. */
-  const intentar = useCallback(async <T,>(accion: () => Promise<T>): Promise<T | null> => {
+  const intentar = useCallback(async <T>(accion: () => Promise<T>): Promise<T | null> => {
     setError(null)
     try {
       return await accion()
@@ -147,7 +173,9 @@ export function useFinanzas(repo: Repositorio) {
   const apuntarGasto = (m: NuevoMovimiento) =>
     intentar(async () => {
       const ajuste =
-        m.tipo === 'gasto' && m.cuenta ? { mes: mesDeFecha(m.fecha, ajustes.diaInicio), cuenta: m.cuenta, delta: -m.importe } : null
+        m.tipo === 'gasto' && m.cuenta
+          ? { mes: mesDeFecha(m.fecha, ajustes.diaInicio), cuenta: m.cuenta, delta: -m.importe }
+          : null
       const nuevo = await repo.crearMovimiento(m, ajuste)
       setMovimientos((prev) => [...prev, nuevo])
       reflejarSaldo(ajuste)
@@ -157,7 +185,9 @@ export function useFinanzas(repo: Repositorio) {
   /** Borra un gasto y devuelve su importe a la cuenta de la que salió, en un solo guardado. */
   const borrarGasto = (g: GastoVariable) =>
     intentar(async () => {
-      const ajuste = g.cuenta ? { mes: mesDeFecha(g.fecha, ajustes.diaInicio), cuenta: g.cuenta, delta: g.importe } : null
+      const ajuste = g.cuenta
+        ? { mes: mesDeFecha(g.fecha, ajustes.diaInicio), cuenta: g.cuenta, delta: g.importe }
+        : null
       await repo.borrarMovimiento(g.id, ajuste)
       setMovimientos((prev) => prev.filter((x) => x.id !== g.id))
       reflejarSaldo(ajuste)
@@ -318,10 +348,43 @@ export function useFinanzas(repo: Repositorio) {
   )
 
   return {
-    movimientos, notas, patrimonio, partidas, recibos, ajustes, meses, deudas, pagos, cobros, cargando, error,
-    crear, actualizar, borrar, crearNota, actualizarNota, borrarNota, guardarPatrimonio,
-    crearPartida, actualizarPartida, borrarPartida, marcarRecibo,
-    apuntarGasto, borrarGasto, guardarAjustes, guardarMes, cerrarMes, crearMes,
-    crearDeuda, actualizarDeuda, borrarDeuda, pagarDeuda, borrarPago, crearCobro, actualizarCobro, borrarCobro, cobrar,
+    movimientos,
+    notas,
+    patrimonio,
+    partidas,
+    recibos,
+    ajustes,
+    meses,
+    deudas,
+    pagos,
+    cobros,
+    cargando,
+    error,
+    crear,
+    actualizar,
+    borrar,
+    crearNota,
+    actualizarNota,
+    borrarNota,
+    guardarPatrimonio,
+    crearPartida,
+    actualizarPartida,
+    borrarPartida,
+    marcarRecibo,
+    apuntarGasto,
+    borrarGasto,
+    guardarAjustes,
+    guardarMes,
+    cerrarMes,
+    crearMes,
+    crearDeuda,
+    actualizarDeuda,
+    borrarDeuda,
+    pagarDeuda,
+    borrarPago,
+    crearCobro,
+    actualizarCobro,
+    borrarCobro,
+    cobrar,
   }
 }

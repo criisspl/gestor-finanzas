@@ -11,6 +11,11 @@ export function useBloqueoInactividad(activo: boolean, alBloquear: () => void) {
 
   useEffect(() => {
     if (!activo) return
-    return vigilarInactividad({ ms: MINUTOS_INACTIVIDAD * 60_000, alBloquear: () => ultimo.current(), ventana: window, documento: document })
+    return vigilarInactividad({
+      ms: MINUTOS_INACTIVIDAD * 60_000,
+      alBloquear: () => ultimo.current(),
+      ventana: window,
+      documento: document,
+    })
   }, [activo])
 }

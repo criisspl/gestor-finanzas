@@ -28,7 +28,12 @@ export const CONTRASENA_MINIMA = 8
  * `sobre` es el último que se sabe guardado en el almacén: con él se comprueba la contraseña actual al cambiarla.
  * La llave nueva solo sustituye a la vieja cuando el almacén ha aceptado el sobre nuevo.
  */
-function repositorioCifrado(almacen: AlmacenBoveda, llaveInicial: Llave, estado: Estado, sobreInicial: Sobre): Repositorio {
+function repositorioCifrado(
+  almacen: AlmacenBoveda,
+  llaveInicial: Llave,
+  estado: Estado,
+  sobreInicial: Sobre,
+): Repositorio {
   let llave = llaveInicial
   let sobre = sobreInicial
 
@@ -64,7 +69,11 @@ async function limpiarSinCifrar(almacen: AlmacenBoveda) {
 }
 
 /** Primera vez: elige contraseña, cifra lo que hubiera en claro y lo sube cifrado. */
-export async function crearBoveda(almacen: AlmacenBoveda, contrasena: string, iteraciones = ITERACIONES): Promise<Repositorio> {
+export async function crearBoveda(
+  almacen: AlmacenBoveda,
+  contrasena: string,
+  iteraciones = ITERACIONES,
+): Promise<Repositorio> {
   const llave = await crearLlave(contrasena, iteraciones)
   const estado = (await almacen.leerSinCifrar()) ?? ESTADO_VACIO
   const sobre = await cifrar(llave, estado, almacen.usuario)

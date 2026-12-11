@@ -5,7 +5,13 @@ import { BotonBorrar } from './BotonBorrar'
 import { CopiaDatos, type OrigenDatos } from './CopiaDatos.tsx'
 
 /** Día en que empieza cada nómina y nombres de las cuentas. La primera cuenta es la de la nómina. */
-export function Ajustes({ ajustes, onGuardar, onCambiarAlmacenamiento, origen, onImportado }: {
+export function Ajustes({
+  ajustes,
+  onGuardar,
+  onCambiarAlmacenamiento,
+  origen,
+  onImportado,
+}: {
   ajustes: DatosAjustes
   onGuardar: (a: DatosAjustes) => Promise<unknown>
   onCambiarAlmacenamiento: () => void
@@ -29,37 +35,75 @@ export function Ajustes({ ajustes, onGuardar, onCambiarAlmacenamiento, origen, o
     e.preventDefault()
     if (!nueva.trim()) return setAviso('Ponle un nombre a la cuenta.')
     setAviso(null)
-    if (await onGuardar({ ...ajustes, cuentas: [...ajustes.cuentas, { id: crypto.randomUUID(), nombre: nueva.trim() }] })) setNueva('')
+    if (
+      await onGuardar({ ...ajustes, cuentas: [...ajustes.cuentas, { id: crypto.randomUUID(), nombre: nueva.trim() }] })
+    )
+      setNueva('')
   }
 
   return (
     <section aria-labelledby="t-ajustes">
-      <div className="head"><h2 id="t-ajustes">Ajustes</h2></div>
+      <div className="head">
+        <h2 id="t-ajustes">Ajustes</h2>
+      </div>
       <form className="form" onSubmit={guardarDia}>
-        <label>Día en que empieza cada nómina (1 a 28)
+        <label>
+          Día en que empieza cada nómina (1 a 28)
           <input id="aj-dia" inputMode="numeric" value={dia} onChange={(e) => setDia(e.target.value)} />
         </label>
-        <div className="acciones"><button className="btn suave" type="submit">Guardar día</button></div>
+        <div className="acciones">
+          <button className="btn suave" type="submit">
+            Guardar día
+          </button>
+        </div>
       </form>
       <p className="sub">Cuentas. La primera es la de la nómina.</p>
       <ul className="lista simple">
         {ajustes.cuentas.map((c, i) => (
           <li key={c.id}>
-            <div className="nombre">{c.nombre}{i === 0 && ' (nómina)'}</div>
-            <BotonBorrar nombre={`la cuenta ${c.nombre}`} onBorrar={() => onGuardar({ ...ajustes, cuentas: ajustes.cuentas.filter((x) => x.id !== c.id) })} />
+            <div className="nombre">
+              {c.nombre}
+              {i === 0 && ' (nómina)'}
+            </div>
+            <BotonBorrar
+              nombre={`la cuenta ${c.nombre}`}
+              onBorrar={() => onGuardar({ ...ajustes, cuentas: ajustes.cuentas.filter((x) => x.id !== c.id) })}
+            />
           </li>
         ))}
-        {!ajustes.cuentas.length && <li><div className="vacio">Aún no tienes cuentas.</div></li>}
+        {!ajustes.cuentas.length && (
+          <li>
+            <div className="vacio">Aún no tienes cuentas.</div>
+          </li>
+        )}
       </ul>
       <form className="form" onSubmit={anadir}>
-        <label>Nueva cuenta
-          <input id="aj-cuenta" value={nueva} onChange={(e) => setNueva(e.target.value)} placeholder="Cuenta nómina, ahorro…" />
+        <label>
+          Nueva cuenta
+          <input
+            id="aj-cuenta"
+            value={nueva}
+            onChange={(e) => setNueva(e.target.value)}
+            placeholder="Cuenta nómina, ahorro…"
+          />
         </label>
-        {aviso && <p className="aviso" role="alert">{aviso}</p>}
-        <div className="acciones"><button className="btn suave" type="submit">+ Añadir cuenta</button></div>
+        {aviso && (
+          <p className="aviso" role="alert">
+            {aviso}
+          </p>
+        )}
+        <div className="acciones">
+          <button className="btn suave" type="submit">
+            + Añadir cuenta
+          </button>
+        </div>
       </form>
       <p className="sub">Almacenamiento. Elige dónde se guardan tus datos; los que ya tienes no se mueven solos.</p>
-      <div className="acciones"><button className="btn suave" type="button" onClick={onCambiarAlmacenamiento}>Cambiar dónde se guardan</button></div>
+      <div className="acciones">
+        <button className="btn suave" type="button" onClick={onCambiarAlmacenamiento}>
+          Cambiar dónde se guardan
+        </button>
+      </div>
       <CopiaDatos origen={origen} onImportado={onImportado} />
     </section>
   )

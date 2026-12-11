@@ -53,7 +53,11 @@ const ratio = (actual: number, objetivo: number) => (objetivo > 0 ? actual / obj
  * `diaInicio` es el día en que empieza el mes de nómina (1 = mes natural). `ingreso` sustituye
  * a la suma de los ingresos mensuales, por ejemplo con la nómina realmente recibida.
  */
-export function resumirMes(movimientos: Movimiento[], mes: string, opciones: { diaInicio?: number; ingreso?: number } = {}): ResumenMes {
+export function resumirMes(
+  movimientos: Movimiento[],
+  mes: string,
+  opciones: { diaInicio?: number; ingreso?: number } = {},
+): ResumenMes {
   const { diaInicio = 1 } = opciones
   const ingreso = opciones.ingreso ?? suma(movimientos.filter((m) => m.tipo === 'ingreso').map((m) => m.importe))
   const porCategoria = Object.fromEntries(CATEGORIAS.map((c) => [c, 0])) as Record<Categoria, number>
@@ -68,7 +72,6 @@ export function resumirMes(movimientos: Movimiento[], mes: string, opciones: { d
   return { ingreso, porCategoria, esenciales, gastado, invertido, queda: redondear(ingreso - gastado - invertido) }
 }
 
-
 /** Regla de tope: lo ideal es no pasar del objetivo. */
 function tope(base: Omit<Regla, 'progreso' | 'nivel' | 'estado' | 'detalle'>): Regla {
   const { actual, objetivo } = base
@@ -78,7 +81,10 @@ function tope(base: Omit<Regla, 'progreso' | 'nivel' | 'estado' | 'detalle'>): R
     progreso: ratio(actual, objetivo),
     nivel,
     estado: { ok: 'Bien', aviso: 'Al límite', mal: 'Te pasas', info: '' }[nivel],
-    detalle: actual <= objetivo ? `Te quedan ${fmt(redondear(objetivo - actual))}` : `Te pasas ${fmt(redondear(actual - objetivo))}`,
+    detalle:
+      actual <= objetivo
+        ? `Te quedan ${fmt(redondear(objetivo - actual))}`
+        : `Te pasas ${fmt(redondear(actual - objetivo))}`,
   }
 }
 
@@ -136,7 +142,8 @@ export function calcularReglas(r: ResumenMes, p: Patrimonio): Regla[] {
     tope({
       id: 'alquiler',
       titulo: 'Alquiler',
-      explicacion: '35 % del ingreso como referencia. Si pagas más no lo estás haciendo mal: mira el conjunto de tus gastos.',
+      explicacion:
+        '35 % del ingreso como referencia. Si pagas más no lo estás haciendo mal: mira el conjunto de tus gastos.',
       objetivo: redondear(I * PORCENTAJES.alquiler),
       actual: r.porCategoria.alquiler,
       etiquetaActual: 'Pagas',

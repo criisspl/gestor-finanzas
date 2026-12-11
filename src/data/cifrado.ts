@@ -52,7 +52,9 @@ function deBase64(texto: string): Uint8Array<ArrayBuffer> {
 }
 
 async function derivar(contrasena: string, sal: Uint8Array<ArrayBuffer>, iteraciones: number): Promise<CryptoKey> {
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(contrasena), 'PBKDF2', false, ['deriveKey'])
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(contrasena), 'PBKDF2', false, [
+    'deriveKey',
+  ])
   return crypto.subtle.deriveKey(
     { name: 'PBKDF2', salt: sal, iterations: iteraciones, hash: 'SHA-256' },
     base,
@@ -88,8 +90,20 @@ function datosAdicionales(version: Sobre['version'], usuario?: string): Uint8Arr
 export async function cifrar(llave: Llave, valor: unknown, usuario?: string): Promise<Sobre> {
   const iv = crypto.getRandomValues(new Uint8Array(12))
   const datos = new TextEncoder().encode(JSON.stringify(valor))
-  const cifrado = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: datosAdicionales(VERSION_SOBRE, usuario) }, llave.clave, datos))
-  return { version: VERSION_SOBRE, sal: llave.sal, iteraciones: llave.iteraciones, iv: aBase64(iv), cifrado: aBase64(cifrado) }
+  const cifrado = new Uint8Array(
+    await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv, additionalData: datosAdicionales(VERSION_SOBRE, usuario) },
+      llave.clave,
+      datos,
+    ),
+  )
+  return {
+    version: VERSION_SOBRE,
+    sal: llave.sal,
+    iteraciones: llave.iteraciones,
+    iv: aBase64(iv),
+    cifrado: aBase64(cifrado),
+  }
 }
 
 /** Lanza ContrasenaIncorrecta si la llave no es la del sobre (o si alguien lo ha manipulado). */
@@ -97,7 +111,11 @@ export async function descifrar<T>(llave: Llave, sobre: Sobre, usuario?: string)
   if (!VERSIONES.includes(sobre.version)) throw new Error(`Versión de sobre no soportada: ${String(sobre.version)}`)
   let datos: ArrayBuffer
   try {
-    datos = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deBase64(sobre.iv), additionalData: datosAdicionales(sobre.version, usuario) }, llave.clave, deBase64(sobre.cifrado))
+    datos = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: deBase64(sobre.iv), additionalData: datosAdicionales(sobre.version, usuario) },
+      llave.clave,
+      deBase64(sobre.cifrado),
+    )
   } catch {
     throw new ContrasenaIncorrecta()
   }

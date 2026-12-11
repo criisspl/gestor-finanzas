@@ -15,32 +15,60 @@ export function Notas(p: Props) {
 
   return (
     <section aria-labelledby="t-notas">
-      <div className="head"><h2 id="t-notas">Notas</h2></div>
+      <div className="head">
+        <h2 id="t-notas">Notas</h2>
+      </div>
       <div className="notas">
         {p.notas.map((n) =>
           editando === n.id ? (
-            <FormularioNota key={n.id} inicial={n} onCancelar={() => setEditando(null)}
-              onGuardar={async (d) => { if (await p.onActualizar({ ...n, ...d })) setEditando(null) }}
-              onBorrar={async () => { if (await p.onBorrar(n.id)) setEditando(null) }} />
+            <FormularioNota
+              key={n.id}
+              inicial={n}
+              onCancelar={() => setEditando(null)}
+              onGuardar={async (d) => {
+                if (await p.onActualizar({ ...n, ...d })) setEditando(null)
+              }}
+              onBorrar={async () => {
+                if (await p.onBorrar(n.id)) setEditando(null)
+              }}
+            />
           ) : (
             <div key={n.id} className={`note ${n.tipo}`}>
-              <div>{n.titulo && <b>{n.titulo} </b>}{n.texto}</div>
-              <button type="button" className="icono" onClick={() => setEditando(n.id)}>Editar</button>
+              <div>
+                {n.titulo && <b>{n.titulo} </b>}
+                {n.texto}
+              </div>
+              <button type="button" className="icono" onClick={() => setEditando(n.id)}>
+                Editar
+              </button>
             </div>
           ),
         )}
         {editando === 'nueva' && (
-          <FormularioNota onCancelar={() => setEditando(null)}
-            onGuardar={async (d) => { if (await p.onCrear(d)) setEditando(null) }} />
+          <FormularioNota
+            onCancelar={() => setEditando(null)}
+            onGuardar={async (d) => {
+              if (await p.onCrear(d)) setEditando(null)
+            }}
+          />
         )}
         {!p.notas.length && editando !== 'nueva' && <p className="vacio con-borde">Sin notas todavía.</p>}
       </div>
-      {editando !== 'nueva' && <button type="button" className="anadir" onClick={() => setEditando('nueva')}>+ Añadir nota</button>}
+      {editando !== 'nueva' && (
+        <button type="button" className="anadir" onClick={() => setEditando('nueva')}>
+          + Añadir nota
+        </button>
+      )}
     </section>
   )
 }
 
-function FormularioNota({ inicial, onGuardar, onCancelar, onBorrar }: {
+function FormularioNota({
+  inicial,
+  onGuardar,
+  onCancelar,
+  onBorrar,
+}: {
   inicial?: Nota
   onGuardar: (d: NuevaNota) => void
   onCancelar: () => void
@@ -60,23 +88,38 @@ function FormularioNota({ inicial, onGuardar, onCancelar, onBorrar }: {
   return (
     <form className="form" onSubmit={enviar}>
       <div className="fila2">
-        <label>Tipo
+        <label>
+          Tipo
           <select id="n-tipo" value={tipo} onChange={(e) => setTipo(e.target.value as TipoNota)}>
-            {TIPOS_NOTA.map((t) => <option key={t} value={t}>{NOMBRE_TIPO_NOTA[t]}</option>)}
+            {TIPOS_NOTA.map((t) => (
+              <option key={t} value={t}>
+                {NOMBRE_TIPO_NOTA[t]}
+              </option>
+            ))}
           </select>
         </label>
-        <label>Título (opcional)
+        <label>
+          Título (opcional)
           <input id="n-titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
         </label>
       </div>
-      <label>Texto
+      <label>
+        Texto
         <textarea id="n-texto" rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} autoFocus />
       </label>
-      {aviso && <p className="aviso" role="alert">{aviso}</p>}
+      {aviso && (
+        <p className="aviso" role="alert">
+          {aviso}
+        </p>
+      )}
       <div className="acciones">
         <div className="grupo">
-          <button className="btn primario" type="submit">Guardar</button>
-          <button className="btn suave" type="button" onClick={onCancelar}>Cancelar</button>
+          <button className="btn primario" type="submit">
+            Guardar
+          </button>
+          <button className="btn suave" type="button" onClick={onCancelar}>
+            Cancelar
+          </button>
         </div>
         {onBorrar && <BotonBorrar className="btn peligro" nombre={inicial?.titulo ?? 'la nota'} onBorrar={onBorrar} />}
       </div>

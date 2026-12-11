@@ -28,7 +28,8 @@ function almacenLocal(): AlmacenBoveda {
 export const proveedorLocal: ProveedorAlmacen = {
   id: 'local',
   nombre: 'Solo en este navegador (cifrado)',
-  descripcion: 'Tus datos cifrados se quedan en este navegador, sin cuenta ni servidor. Si borras los datos del navegador, los pierdes.',
+  descripcion:
+    'Tus datos cifrados se quedan en este navegador, sin cuenta ni servidor. Si borras los datos del navegador, los pierdes.',
   campos: [],
   crearAlmacen: () => almacenLocal(),
 }

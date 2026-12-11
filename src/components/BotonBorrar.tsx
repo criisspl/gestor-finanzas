@@ -35,7 +35,9 @@ export function BotonBorrar({ onBorrar, nombre, className = 'icono' }: Props) {
         {armado ? '¿Seguro?' : 'Borrar'}
       </button>
       {/* Anuncia la confirmación: un cambio de etiqueta en un botón enfocado no siempre se lee */}
-      <span className="solo-lector" role="status">{armado ? `¿Seguro que quieres borrar${objeto}? Pulsa de nuevo para confirmar.` : ''}</span>
+      <span className="solo-lector" role="status">
+        {armado ? `¿Seguro que quieres borrar${objeto}? Pulsa de nuevo para confirmar.` : ''}
+      </span>
     </>
   )
 }

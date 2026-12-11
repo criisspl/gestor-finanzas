@@ -3,7 +3,14 @@ import { proveedorLocal } from './local.ts'
 import { proveedorSupabase } from './supabase.ts'
 import type { ConfigProveedor, Proveedor } from './tipos.ts'
 
-export type { CampoConfig, ConfigProveedor, ContextoAlmacen, Proveedor, ProveedorAlmacen, ProveedorSinBoveda } from './tipos.ts'
+export type {
+  CampoConfig,
+  ConfigProveedor,
+  ContextoAlmacen,
+  Proveedor,
+  ProveedorAlmacen,
+  ProveedorSinBoveda,
+} from './tipos.ts'
 export { usaBoveda } from './tipos.ts'
 export { clienteSupabase } from './supabase.ts'
 

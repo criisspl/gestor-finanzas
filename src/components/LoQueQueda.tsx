@@ -5,11 +5,21 @@ import type { GastoVariable, Partida } from '../domain/tipos.ts'
 import { Importe } from './Importe'
 
 /** Lo que queda en cada partida del mes, para mirarlo de un vistazo antes de gastar. */
-export function LoQueQueda({ partidas, gastos, diaInicio }: { partidas: Partida[]; gastos: GastoVariable[]; diaInicio: number }) {
+export function LoQueQueda({
+  partidas,
+  gastos,
+  diaInicio,
+}: {
+  partidas: Partida[]
+  gastos: GastoVariable[]
+  diaInicio: number
+}) {
   if (!partidas.length) return null
   return (
     <section aria-labelledby="t-queda">
-      <div className="head"><h2 id="t-queda">Lo que te queda</h2></div>
+      <div className="head">
+        <h2 id="t-queda">Lo que te queda</h2>
+      </div>
       <ul className="lista simple">
         {ordenarPartidas(partidas).map((p) => {
           const queda = redondear(p.importe - gastadoEn(p, gastos, diaInicio))

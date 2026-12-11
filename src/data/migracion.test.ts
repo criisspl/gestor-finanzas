@@ -3,8 +3,18 @@ import { describe, expect, it } from 'vitest'
 import { abrirBoveda, crearBoveda, type AlmacenBoveda } from './boveda.ts'
 import { ContrasenaIncorrecta, type Sobre } from './cifrado.ts'
 import {
-  copiaDeSobre, DestinoNoVacio, exportarFichero, fuenteDeAlmacen, fuenteDeFichero, fuenteEnClaro, leerFichero, FicheroNoValido, migrar, MigracionFallida,
-  SinDatos, TAMANO_MAXIMO_FICHERO,
+  copiaDeSobre,
+  DestinoNoVacio,
+  exportarFichero,
+  fuenteDeAlmacen,
+  fuenteDeFichero,
+  fuenteEnClaro,
+  leerFichero,
+  FicheroNoValido,
+  migrar,
+  MigracionFallida,
+  SinDatos,
+  TAMANO_MAXIMO_FICHERO,
 } from './migracion.ts'
 import { ESTADO_VACIO, type Estado } from './memoria.ts'
 
@@ -75,19 +85,33 @@ describe('migrar', () => {
   it('con contraseña incorrecta no escribe nada', async () => {
     const origen = await almacenConDatos('u1', DATOS)
     const destino = almacenFalso('u2')
-    await expect(migrar({ fuente: fuenteDeAlmacen(origen), destino, contrasena: 'mala-contra-1', iteraciones: IT })).rejects.toBeInstanceOf(ContrasenaIncorrecta)
+    await expect(
+      migrar({ fuente: fuenteDeAlmacen(origen), destino, contrasena: 'mala-contra-1', iteraciones: IT }),
+    ).rejects.toBeInstanceOf(ContrasenaIncorrecta)
     expect(destino.escrituras).toBe(0)
   })
 
   it('origen vacío: SinDatos', async () => {
-    await expect(migrar({ fuente: fuenteDeAlmacen(almacenFalso('u1')), destino: almacenFalso('u2'), contrasena: PW, iteraciones: IT })).rejects.toBeInstanceOf(SinDatos)
+    await expect(
+      migrar({
+        fuente: fuenteDeAlmacen(almacenFalso('u1')),
+        destino: almacenFalso('u2'),
+        contrasena: PW,
+        iteraciones: IT,
+      }),
+    ).rejects.toBeInstanceOf(SinDatos)
   })
 
   it('destino con datos: no sobrescribe sin confirmación', async () => {
     const origen = await almacenConDatos('u1', DATOS)
-    const destino = await almacenConDatos('u2', { ...ESTADO_VACIO, notas: [{ id: 'x', tipo: 'ok', titulo: 'Mío', texto: 't' }] })
+    const destino = await almacenConDatos('u2', {
+      ...ESTADO_VACIO,
+      notas: [{ id: 'x', tipo: 'ok', titulo: 'Mío', texto: 't' }],
+    })
     const antes = destino.sobre
-    await expect(migrar({ fuente: fuenteDeAlmacen(origen), destino, contrasena: PW, iteraciones: IT })).rejects.toBeInstanceOf(DestinoNoVacio)
+    await expect(
+      migrar({ fuente: fuenteDeAlmacen(origen), destino, contrasena: PW, iteraciones: IT }),
+    ).rejects.toBeInstanceOf(DestinoNoVacio)
     expect(destino.sobre).toBe(antes)
     expect(destino.escrituras).toBe(0)
   })
@@ -96,13 +120,22 @@ describe('migrar', () => {
     const origen = await almacenConDatos('u1', DATOS)
     const destino = await almacenConDatos('u2', ESTADO_VACIO)
     const antes = destino.sobre
-    await expect(migrar({ fuente: fuenteDeAlmacen(origen), destino, contrasena: PW, sobrescribir: true, iteraciones: IT })).rejects.toThrow('copia previa')
+    await expect(
+      migrar({ fuente: fuenteDeAlmacen(origen), destino, contrasena: PW, sobrescribir: true, iteraciones: IT }),
+    ).rejects.toThrow('copia previa')
     expect(destino.sobre).toBe(antes)
 
     let copia: Sobre | null = null
     await migrar({
-      fuente: fuenteDeAlmacen(origen), destino, contrasena: PW, sobrescribir: true, iteraciones: IT,
-      copiaPrevia: (s) => { copia = s; expect(destino.escrituras).toBe(0) },
+      fuente: fuenteDeAlmacen(origen),
+      destino,
+      contrasena: PW,
+      sobrescribir: true,
+      iteraciones: IT,
+      copiaPrevia: (s) => {
+        copia = s
+        expect(destino.escrituras).toBe(0)
+      },
     })
     expect(copia).toBe(antes)
     expect(await leerTodo(destino)).toEqual(DATOS)
@@ -112,10 +145,18 @@ describe('migrar', () => {
     const origen = await almacenConDatos('u1', DATOS)
     const destino = await almacenConDatos('u2', ESTADO_VACIO)
     const antes = destino.sobre
-    await expect(migrar({
-      fuente: fuenteDeAlmacen(origen), destino, contrasena: PW, sobrescribir: true, iteraciones: IT,
-      copiaPrevia: () => { throw new Error('descarga bloqueada') },
-    })).rejects.toThrow('descarga bloqueada')
+    await expect(
+      migrar({
+        fuente: fuenteDeAlmacen(origen),
+        destino,
+        contrasena: PW,
+        sobrescribir: true,
+        iteraciones: IT,
+        copiaPrevia: () => {
+          throw new Error('descarga bloqueada')
+        },
+      }),
+    ).rejects.toThrow('descarga bloqueada')
     expect(destino.sobre).toBe(antes)
     expect(destino.escrituras).toBe(0)
   })
@@ -125,7 +166,9 @@ describe('migrar', () => {
     const sobreOrigen = origen.sobre
     const destino = almacenFalso('u2')
     destino.fallarEn = 1
-    const error = await migrar({ fuente: fuenteDeAlmacen(origen), destino, contrasena: PW, iteraciones: IT }).catch((e: unknown) => e)
+    const error = await migrar({ fuente: fuenteDeAlmacen(origen), destino, contrasena: PW, iteraciones: IT }).catch(
+      (e: unknown) => e,
+    )
     expect(error).toBeInstanceOf(MigracionFallida)
     expect((error as MigracionFallida).destinoRestaurado).toBe(true)
     expect(destino.sobre).toBeNull()
@@ -143,7 +186,12 @@ describe('migrar', () => {
       else await escribir(s)
     }
     const error = await migrar({
-      fuente: fuenteDeAlmacen(origen), destino, contrasena: PW, sobrescribir: true, copiaPrevia: () => {}, iteraciones: IT,
+      fuente: fuenteDeAlmacen(origen),
+      destino,
+      contrasena: PW,
+      sobrescribir: true,
+      copiaPrevia: () => {},
+      iteraciones: IT,
     }).catch((e: unknown) => e)
     expect(error).toBeInstanceOf(MigracionFallida)
     expect((error as MigracionFallida).destinoRestaurado).toBe(true)
@@ -153,7 +201,9 @@ describe('migrar', () => {
   it('el mensaje de error no incluye la contraseña', async () => {
     const destino = almacenFalso('u2')
     destino.fallarEn = 1
-    const error = (await migrar({ fuente: fuenteEnClaro(() => DATOS), destino, contrasena: PW, iteraciones: IT }).catch((e: unknown) => e)) as Error
+    const error = (await migrar({ fuente: fuenteEnClaro(() => DATOS), destino, contrasena: PW, iteraciones: IT }).catch(
+      (e: unknown) => e,
+    )) as Error
     expect(error.message).not.toContain(PW)
   })
 })
@@ -198,9 +248,30 @@ describe('fichero', () => {
     ['versión de fichero desconocida', JSON.stringify({ formato: 'gestor-finanzas-sobre', version: 99, sobre: {} })],
     ['sin sobre', JSON.stringify({ formato: 'gestor-finanzas-sobre', version: 1 })],
     ['array', '[]'],
-    ['versión de sobre desconocida', JSON.stringify({ formato: 'gestor-finanzas-sobre', version: 1, sobre: { version: 7, sal: 'AAAA', iteraciones: 1, iv: 'AAAA', cifrado: 'AAAA' } })],
-    ['iteraciones absurdas', JSON.stringify({ formato: 'gestor-finanzas-sobre', version: 1, sobre: { version: 6, sal: 'AAAA', iteraciones: 1e12, iv: 'AAAA', cifrado: 'AAAA' } })],
-    ['base64 inválido', JSON.stringify({ formato: 'gestor-finanzas-sobre', version: 1, sobre: { version: 6, sal: '<script>', iteraciones: 1, iv: 'AAAA', cifrado: 'AAAA' } })],
+    [
+      'versión de sobre desconocida',
+      JSON.stringify({
+        formato: 'gestor-finanzas-sobre',
+        version: 1,
+        sobre: { version: 7, sal: 'AAAA', iteraciones: 1, iv: 'AAAA', cifrado: 'AAAA' },
+      }),
+    ],
+    [
+      'iteraciones absurdas',
+      JSON.stringify({
+        formato: 'gestor-finanzas-sobre',
+        version: 1,
+        sobre: { version: 6, sal: 'AAAA', iteraciones: 1e12, iv: 'AAAA', cifrado: 'AAAA' },
+      }),
+    ],
+    [
+      'base64 inválido',
+      JSON.stringify({
+        formato: 'gestor-finanzas-sobre',
+        version: 1,
+        sobre: { version: 6, sal: '<script>', iteraciones: 1, iv: 'AAAA', cifrado: 'AAAA' },
+      }),
+    ],
   ])('rechaza fichero corrupto: %s', (_n, texto) => {
     expect(() => leerFichero(texto)).toThrow(FicheroNoValido)
   })
@@ -223,6 +294,8 @@ describe('fichero', () => {
     expect(leerFichero(copiaDeSobre(a.sobre!))).toEqual(a.sobre)
     // Restaurar la copia previa de esa misma cuenta
     expect(await fuenteDeFichero(copiaDeSobre(a.sobre!), 'u1').leerEstado(PW)).toEqual(DATOS)
-    await expect(fuenteDeFichero(copiaDeSobre(a.sobre!), 'otro').leerEstado(PW)).rejects.toBeInstanceOf(ContrasenaIncorrecta)
+    await expect(fuenteDeFichero(copiaDeSobre(a.sobre!), 'otro').leerEstado(PW)).rejects.toBeInstanceOf(
+      ContrasenaIncorrecta,
+    )
   })
 })

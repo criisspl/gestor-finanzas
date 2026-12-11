@@ -21,14 +21,23 @@ function clienteFalso() {
     from: (tabla: string) => {
       if (tabla !== 'bovedas') {
         return {
-          select: () => Object.assign(Promise.resolve(vacia), { order: async () => vacia, maybeSingle: async () => ({ data: null, error: null }) }),
+          select: () =>
+            Object.assign(Promise.resolve(vacia), {
+              order: async () => vacia,
+              maybeSingle: async () => ({ data: null, error: null }),
+            }),
           delete: () => ({ eq: async () => ({ error: null }) }),
         }
       }
       return {
         select: () => ({ maybeSingle: async () => ({ data: fila, error: null }) }),
         insert: (v: Sobre & { updated_at: string }) => ({
-          select: () => ({ single: async () => { fila = v; return { data: { updated_at: v.updated_at }, error: null } } }),
+          select: () => ({
+            single: async () => {
+              fila = v
+              return { data: { updated_at: v.updated_at }, error: null }
+            },
+          }),
         }),
         update: (v: Sobre) => ({
           eq: () => ({
@@ -136,7 +145,13 @@ describe('proveedor demo', () => {
 
 describe('validación de los campos de Supabase', () => {
   const [url, clave] = proveedorSupabase.campos
-  it.each(['http://a.supabase.co', 'ftp://a.test', 'a.supabase.co', 'https://user:pass@a.supabase.co', 'javascript:alert(1)'])('rechaza la url %s', (v) => {
+  it.each([
+    'http://a.supabase.co',
+    'ftp://a.test',
+    'a.supabase.co',
+    'https://user:pass@a.supabase.co',
+    'javascript:alert(1)',
+  ])('rechaza la url %s', (v) => {
     expect(url.validar?.(v)).toEqual(expect.any(String))
   })
   it('acepta una url https', () => {

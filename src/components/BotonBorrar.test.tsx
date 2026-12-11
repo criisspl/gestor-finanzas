@@ -16,7 +16,9 @@ describe('BotonBorrar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Borrar Mercadona' }))
     expect(onBorrar).not.toHaveBeenCalled()
     const armado = screen.getByRole('button', { name: '¿Seguro? Pulsa de nuevo para borrar Mercadona' })
-    expect(screen.getByRole('status').textContent).toBe('¿Seguro que quieres borrar Mercadona? Pulsa de nuevo para confirmar.')
+    expect(screen.getByRole('status').textContent).toBe(
+      '¿Seguro que quieres borrar Mercadona? Pulsa de nuevo para confirmar.',
+    )
 
     fireEvent.click(armado)
     expect(onBorrar).toHaveBeenCalledTimes(1)

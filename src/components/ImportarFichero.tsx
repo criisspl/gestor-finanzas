@@ -8,7 +8,11 @@ import { copiaDeSobre, explicarError, fuenteDeFichero, migrar, TAMANO_MAXIMO_FIC
  * `sustituye`: el almacén ya tiene datos; hay que confirmar y antes se descarga una copia de lo que hay.
  * Los datos nuevos quedan cifrados con la contraseña del fichero.
  */
-export function ImportarFichero({ almacen, sustituye, onImportado }: {
+export function ImportarFichero({
+  almacen,
+  sustituye,
+  onImportado,
+}: {
   almacen: AlmacenBoveda
   sustituye: boolean
   onImportado: (contrasena: string) => void | Promise<void>
@@ -44,16 +48,25 @@ export function ImportarFichero({ almacen, sustituye, onImportado }: {
 
   return (
     <form className="form" onSubmit={enviar}>
-      <label>Fichero de copia
+      <label>
+        Fichero de copia
         <input type="file" accept="application/json,.json" onChange={(e) => setFichero(e.target.files?.[0] ?? null)} />
       </label>
-      <label>Contraseña del fichero
-        <input type="password" autoComplete="off" value={contrasena} onChange={(e) => setContrasena(e.target.value)} required />
+      <label>
+        Contraseña del fichero
+        <input
+          type="password"
+          autoComplete="off"
+          value={contrasena}
+          onChange={(e) => setContrasena(e.target.value)}
+          required
+        />
       </label>
       {sustituye && (
         <>
           <p className="nota-demo">
-            Se <b>sustituyen</b> los datos que tienes ahora y tu contraseña pasa a ser la del fichero. Antes se descarga una copia de lo actual; guárdala.
+            Se <b>sustituyen</b> los datos que tienes ahora y tu contraseña pasa a ser la del fichero. Antes se descarga
+            una copia de lo actual; guárdala.
           </p>
           <label className="opcion">
             <input type="checkbox" checked={confirmado} onChange={(e) => setConfirmado(e.target.checked)} />
@@ -61,9 +74,15 @@ export function ImportarFichero({ almacen, sustituye, onImportado }: {
           </label>
         </>
       )}
-      {error && <p className="aviso" role="alert">{error}</p>}
+      {error && (
+        <p className="aviso" role="alert">
+          {error}
+        </p>
+      )}
       <div className="acciones">
-        <button className="btn suave" type="submit" disabled={ocupado}>{ocupado ? 'Importando…' : 'Importar copia'}</button>
+        <button className="btn suave" type="submit" disabled={ocupado}>
+          {ocupado ? 'Importando…' : 'Importar copia'}
+        </button>
       </div>
     </form>
   )

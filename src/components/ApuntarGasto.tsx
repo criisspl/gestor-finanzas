@@ -1,5 +1,12 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { CATEGORIAS, NOMBRE_CATEGORIA, type Categoria, type Cuenta, type NuevoMovimiento, type Partida } from '../domain/tipos'
+import {
+  CATEGORIAS,
+  NOMBRE_CATEGORIA,
+  type Categoria,
+  type Cuenta,
+  type NuevoMovimiento,
+  type Partida,
+} from '../domain/tipos'
 import { ordenarPartidas } from '../domain/partidas.ts'
 import { mesDeFecha } from '../domain/ciclo.ts'
 import { hoy, parsearImporte } from '../domain/formato'
@@ -38,7 +45,15 @@ export function ApuntarGasto({ partidas, diaInicio, cuentas, onApuntar }: Props)
       return
     }
     setAviso(null)
-    const ok = await onApuntar({ tipo: 'gasto', categoria, importe: n, nombre: concepto.trim() || null, fecha, partida: partidaValida || null, cuenta: cuentaElegida || null })
+    const ok = await onApuntar({
+      tipo: 'gasto',
+      categoria,
+      importe: n,
+      nombre: concepto.trim() || null,
+      fecha,
+      partida: partidaValida || null,
+      cuenta: cuentaElegida || null,
+    })
     if (ok) {
       setImporte('')
       setConcepto('')
@@ -48,42 +63,83 @@ export function ApuntarGasto({ partidas, diaInicio, cuentas, onApuntar }: Props)
 
   return (
     <section aria-labelledby="t-apuntar">
-      <div className="head"><h2 id="t-apuntar">Apuntar gasto o aportación</h2></div>
+      <div className="head">
+        <h2 id="t-apuntar">Apuntar gasto o aportación</h2>
+      </div>
       <form className="form" onSubmit={enviar}>
         <div className="fila2">
-          <label>Importe (€)
-            <input id="g-importe" ref={refImporte} inputMode="decimal" placeholder="12,50" value={importe} onChange={(e) => setImporte(e.target.value)} required />
+          <label>
+            Importe (€)
+            <input
+              id="g-importe"
+              ref={refImporte}
+              inputMode="decimal"
+              placeholder="12,50"
+              value={importe}
+              onChange={(e) => setImporte(e.target.value)}
+              required
+            />
           </label>
-          <label>Fecha
+          <label>
+            Fecha
             <input id="g-fecha" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} required />
           </label>
         </div>
-        <label>Partida
+        <label>
+          Partida
           <select id="g-partida" value={partidaValida} onChange={(e) => setPartida(e.target.value)}>
             <option value="">Sin partida</option>
-            {delMes.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
+            {delMes.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.nombre}
+              </option>
+            ))}
           </select>
         </label>
         {!!cuentas.length && (
-          <label>Cuenta de la que sale
+          <label>
+            Cuenta de la que sale
             <select id="g-cuenta" value={cuentaElegida} onChange={(e) => setCuenta(e.target.value)}>
               <option value="">Ninguna (no ajusta saldos)</option>
-              {cuentas.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+              {cuentas.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nombre}
+                </option>
+              ))}
             </select>
           </label>
         )}
         <div className="fila2">
-          <label>Tipo
+          <label>
+            Tipo
             <select id="g-categoria" value={categoria} onChange={(e) => setCategoria(e.target.value as Categoria)}>
-              {OPCIONES.map((c) => <option key={c} value={c}>{NOMBRE_CATEGORIA[c]}</option>)}
+              {OPCIONES.map((c) => (
+                <option key={c} value={c}>
+                  {NOMBRE_CATEGORIA[c]}
+                </option>
+              ))}
             </select>
           </label>
-          <label>Concepto (opcional)
-            <input id="g-concepto" placeholder="Mercadona, cena, fondo indexado…" value={concepto} onChange={(e) => setConcepto(e.target.value)} />
+          <label>
+            Concepto (opcional)
+            <input
+              id="g-concepto"
+              placeholder="Mercadona, cena, fondo indexado…"
+              value={concepto}
+              onChange={(e) => setConcepto(e.target.value)}
+            />
           </label>
         </div>
-        {aviso && <p className="aviso" role="alert">{aviso}</p>}
-        <div className="acciones"><button className="btn primario" type="submit">Apuntar</button></div>
+        {aviso && (
+          <p className="aviso" role="alert">
+            {aviso}
+          </p>
+        )}
+        <div className="acciones">
+          <button className="btn primario" type="submit">
+            Apuntar
+          </button>
+        </div>
       </form>
     </section>
   )

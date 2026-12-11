@@ -19,7 +19,10 @@ export default function App() {
     <main className="wrap">
       <Instalacion
         sugerida={config ?? sugerirDesdeEntorno(import.meta.env)}
-        onGuardar={(c) => { setConfig(c); setCambiando(false) }}
+        onGuardar={(c) => {
+          setConfig(c)
+          setCambiando(false)
+        }}
         onCancelar={config ? () => setCambiando(false) : undefined}
       />
     </main>
@@ -31,13 +34,23 @@ export default function App() {
     <>
       {instalacion}
       <div hidden={cambiando}>
-        <Finanzas key={JSON.stringify(config)} seleccion={seleccionar(config)} onCambiarAlmacenamiento={() => setCambiando(true)} />
+        <Finanzas
+          key={JSON.stringify(config)}
+          seleccion={seleccionar(config)}
+          onCambiarAlmacenamiento={() => setCambiando(true)}
+        />
       </div>
     </>
   )
 }
 
-function Finanzas({ seleccion, onCambiarAlmacenamiento }: { seleccion: Seleccion; onCambiarAlmacenamiento: () => void }) {
+function Finanzas({
+  seleccion,
+  onCambiarAlmacenamiento,
+}: {
+  seleccion: Seleccion
+  onCambiarAlmacenamiento: () => void
+}) {
   const { proveedor, config } = seleccion
   const supabase = proveedor.id === 'supabase' ? clienteSupabase(config) : null
   const [sesion, setSesion] = useState<Session | null>(null)
@@ -70,8 +83,20 @@ function Finanzas({ seleccion, onCambiarAlmacenamiento }: { seleccion: Seleccion
 
   let contenido
   if (comprobando) contenido = <p className="estado">Cargando…</p>
-  else if (repo) contenido = <Panel key={userId ?? proveedor.id} repo={repo} onCambiarAlmacenamiento={onCambiarAlmacenamiento} origen={almacen ? { modo: 'boveda', almacen } : { modo: 'demo' }} onImportado={bloquear} />
-  else if (almacen) contenido = <Desbloqueo key={userId ?? proveedor.id} almacen={almacen} onAbierto={(r) => setAbierto({ userId, repo: r })} />
+  else if (repo)
+    contenido = (
+      <Panel
+        key={userId ?? proveedor.id}
+        repo={repo}
+        onCambiarAlmacenamiento={onCambiarAlmacenamiento}
+        origen={almacen ? { modo: 'boveda', almacen } : { modo: 'demo' }}
+        onImportado={bloquear}
+      />
+    )
+  else if (almacen)
+    contenido = (
+      <Desbloqueo key={userId ?? proveedor.id} almacen={almacen} onAbierto={(r) => setAbierto({ userId, repo: r })} />
+    )
   else contenido = <Acceso db={supabase!} />
 
   return (
@@ -82,7 +107,16 @@ function Finanzas({ seleccion, onCambiarAlmacenamiento }: { seleccion: Seleccion
           <p className="sub">Apunta tus ingresos y gastos y mira cómo vas frente a las 6 reglas de dinero.</p>
         </div>
         {supabase && sesion && (
-          <button type="button" className="btn suave" onClick={() => { setAbierto(null); supabase!.auth.signOut() }}>Salir</button>
+          <button
+            type="button"
+            className="btn suave"
+            onClick={() => {
+              setAbierto(null)
+              supabase!.auth.signOut()
+            }}
+          >
+            Salir
+          </button>
         )}
       </header>
 
@@ -90,7 +124,16 @@ function Finanzas({ seleccion, onCambiarAlmacenamiento }: { seleccion: Seleccion
         {sinBoveda && (
           <p className="nota-demo">
             Modo demo: los datos se guardan solo en este navegador.{' '}
-            <button type="button" className="enlace" onClick={() => { reiniciarDemo(); window.location.reload() }}>Restablecer ejemplo</button>
+            <button
+              type="button"
+              className="enlace"
+              onClick={() => {
+                reiniciarDemo()
+                window.location.reload()
+              }}
+            >
+              Restablecer ejemplo
+            </button>
           </p>
         )}
 
@@ -98,13 +141,16 @@ function Finanzas({ seleccion, onCambiarAlmacenamiento }: { seleccion: Seleccion
 
         {!repo && (
           <p className="sub">
-            <button type="button" className="enlace" onClick={onCambiarAlmacenamiento}>Cambiar dónde se guardan mis datos</button>
+            <button type="button" className="enlace" onClick={onCambiarAlmacenamiento}>
+              Cambiar dónde se guardan mis datos
+            </button>
           </p>
         )}
       </main>
 
       <footer className="pie">
-        Las reglas son una referencia, no una obligación. No tienes que cumplir los seis números a la vez: úsalos para ver dónde estás y elegir un paso que sí puedas dar este mes.
+        Las reglas son una referencia, no una obligación. No tienes que cumplir los seis números a la vez: úsalos para
+        ver dónde estás y elegir un paso que sí puedas dar este mes.
       </footer>
     </div>
   )

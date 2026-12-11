@@ -1,4 +1,18 @@
-import { AJUSTES_POR_DEFECTO, DATOS_MES_VACIO, type Ajustes, type Cobro, type Deuda, type GastoVariable, type Meses, type Movimiento, type Nota, type PagoDeuda, type Partida, type Patrimonio, type Recibos } from '../domain/tipos.ts'
+import {
+  AJUSTES_POR_DEFECTO,
+  DATOS_MES_VACIO,
+  type Ajustes,
+  type Cobro,
+  type Deuda,
+  type GastoVariable,
+  type Meses,
+  type Movimiento,
+  type Nota,
+  type PagoDeuda,
+  type Partida,
+  type Patrimonio,
+  type Recibos,
+} from '../domain/tipos.ts'
 import { ajustarSaldo as ajustarSaldoPuro, copiarPartidas } from '../domain/cierre.ts'
 import { marcarRecibo as marcarReciboPuro } from '../domain/partidas.ts'
 import { PATRIMONIO_VACIO, type AjusteSaldo, type Repositorio } from './repositorio'
@@ -18,8 +32,16 @@ export interface Estado {
 }
 
 export const ESTADO_VACIO: Estado = {
-  movimientos: [], notas: [], patrimonio: PATRIMONIO_VACIO, partidas: [], recibos: {}, ajustes: AJUSTES_POR_DEFECTO, meses: {},
-  deudas: [], pagos: [], cobros: [],
+  movimientos: [],
+  notas: [],
+  patrimonio: PATRIMONIO_VACIO,
+  partidas: [],
+  recibos: {},
+  ajustes: AJUSTES_POR_DEFECTO,
+  meses: {},
+  deudas: [],
+  pagos: [],
+  cobros: [],
 }
 
 /** Completa lo que falte en datos guardados por versiones anteriores (sin notas, partidas, recibos o ajustes, por ejemplo). */
@@ -81,13 +103,19 @@ export function repositorioEnMemoria(
     },
     crearMovimiento(m, ajuste) {
       const nuevo = { ...m, id: crypto.randomUUID() } as Movimiento
-      return cambiar((e) => [{ ...e, movimientos: [...e.movimientos, nuevo], meses: conAjuste(e.meses, ajuste) }, nuevo])
+      return cambiar((e) => [
+        { ...e, movimientos: [...e.movimientos, nuevo], meses: conAjuste(e.meses, ajuste) },
+        nuevo,
+      ])
     },
     actualizarMovimiento(m) {
       return cambiar((e) => [{ ...e, movimientos: e.movimientos.map((x) => (x.id === m.id ? m : x)) }, undefined])
     },
     borrarMovimiento(id, ajuste) {
-      return cambiar((e) => [{ ...e, movimientos: e.movimientos.filter((x) => x.id !== id), meses: conAjuste(e.meses, ajuste) }, undefined])
+      return cambiar((e) => [
+        { ...e, movimientos: e.movimientos.filter((x) => x.id !== id), meses: conAjuste(e.meses, ajuste) },
+        undefined,
+      ])
     },
     async listarNotas() {
       return estado.notas
@@ -127,7 +155,10 @@ export function repositorioEnMemoria(
       return estado.recibos
     },
     marcarRecibo(mes, id, llegado, ajuste) {
-      return cambiar((e) => [{ ...e, recibos: marcarReciboPuro(e.recibos, mes, id, llegado), meses: conAjuste(e.meses, ajuste) }, undefined])
+      return cambiar((e) => [
+        { ...e, recibos: marcarReciboPuro(e.recibos, mes, id, llegado), meses: conAjuste(e.meses, ajuste) },
+        undefined,
+      ])
     },
     async leerAjustes() {
       return estado.ajustes
@@ -147,7 +178,14 @@ export function repositorioEnMemoria(
     crearMes(mes, copiarDe) {
       return cambiar((e) => {
         const copiadas = copiarDe ? copiarPartidas(e.partidas, copiarDe, mes, () => crypto.randomUUID()) : []
-        return [{ ...e, partidas: [...e.partidas, ...copiadas], meses: { ...e.meses, [mes]: e.meses[mes] ?? DATOS_MES_VACIO } }, undefined]
+        return [
+          {
+            ...e,
+            partidas: [...e.partidas, ...copiadas],
+            meses: { ...e.meses, [mes]: e.meses[mes] ?? DATOS_MES_VACIO },
+          },
+          undefined,
+        ]
       })
     },
     async listarDeudas() {
@@ -183,7 +221,11 @@ export function repositorioEnMemoria(
         const nuevoGasto = gasto ? ({ ...gasto, id: crypto.randomUUID() } as GastoVariable) : null
         const nuevo: PagoDeuda = { ...pago, id: crypto.randomUUID(), gasto: nuevoGasto?.id ?? null }
         return [
-          { ...e, pagos: [...e.pagos, nuevo], movimientos: nuevoGasto ? [...e.movimientos, nuevoGasto] : e.movimientos },
+          {
+            ...e,
+            pagos: [...e.pagos, nuevo],
+            movimientos: nuevoGasto ? [...e.movimientos, nuevoGasto] : e.movimientos,
+          },
           { pago: nuevo, gasto: nuevoGasto },
         ]
       })
@@ -192,7 +234,10 @@ export function repositorioEnMemoria(
       // Si el pago creó un gasto en una partida, se borra con él
       return cambiar((e) => {
         const gasto = e.pagos.find((p) => p.id === id)?.gasto
-        return [{ ...e, pagos: e.pagos.filter((p) => p.id !== id), movimientos: e.movimientos.filter((m) => m.id !== gasto) }, undefined]
+        return [
+          { ...e, pagos: e.pagos.filter((p) => p.id !== id), movimientos: e.movimientos.filter((m) => m.id !== gasto) },
+          undefined,
+        ]
       })
     },
     async listarCobros() {
@@ -203,7 +248,10 @@ export function repositorioEnMemoria(
       return cambiar((e) => [{ ...e, cobros: [...e.cobros, nuevo] }, nuevo])
     },
     actualizarCobro(c, ajuste) {
-      return cambiar((e) => [{ ...e, cobros: e.cobros.map((x) => (x.id === c.id ? c : x)), meses: conAjuste(e.meses, ajuste) }, undefined])
+      return cambiar((e) => [
+        { ...e, cobros: e.cobros.map((x) => (x.id === c.id ? c : x)), meses: conAjuste(e.meses, ajuste) },
+        undefined,
+      ])
     },
     borrarCobro(id) {
       return cambiar((e) => [{ ...e, cobros: e.cobros.filter((x) => x.id !== id) }, undefined])

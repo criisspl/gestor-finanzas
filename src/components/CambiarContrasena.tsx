@@ -14,7 +14,8 @@ export function CambiarContrasena({ onCambiar }: { onCambiar: (actual: string, n
   async function enviar(e: FormEvent) {
     e.preventDefault()
     setHecho(false)
-    if (nueva.length < CONTRASENA_MINIMA) return setAviso(`La contraseña nueva tiene que tener al menos ${CONTRASENA_MINIMA} caracteres.`)
+    if (nueva.length < CONTRASENA_MINIMA)
+      return setAviso(`La contraseña nueva tiene que tener al menos ${CONTRASENA_MINIMA} caracteres.`)
     if (nueva !== repetida) return setAviso('Las dos contraseñas nuevas no coinciden.')
     setOcupado(true)
     setAviso(null)
@@ -38,21 +39,59 @@ export function CambiarContrasena({ onCambiar }: { onCambiar: (actual: string, n
 
   return (
     <section aria-labelledby="t-contrasena">
-      <div className="head"><h2 id="t-contrasena">Contraseña</h2></div>
-      <p className="sub">Se cifra todo de nuevo en este dispositivo. Si la olvidas, no hay forma de recuperar los datos.</p>
+      <div className="head">
+        <h2 id="t-contrasena">Contraseña</h2>
+      </div>
+      <p className="sub">
+        Se cifra todo de nuevo en este dispositivo. Si la olvidas, no hay forma de recuperar los datos.
+      </p>
       <form className="form" onSubmit={enviar}>
-        <label>Contraseña actual
-          <input type="password" autoComplete="current-password" value={actual} onChange={(e) => setActual(e.target.value)} required />
+        <label>
+          Contraseña actual
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={actual}
+            onChange={(e) => setActual(e.target.value)}
+            required
+          />
         </label>
-        <label>Contraseña nueva
-          <input type="password" autoComplete="new-password" minLength={CONTRASENA_MINIMA} value={nueva} onChange={(e) => setNueva(e.target.value)} required />
+        <label>
+          Contraseña nueva
+          <input
+            type="password"
+            autoComplete="new-password"
+            minLength={CONTRASENA_MINIMA}
+            value={nueva}
+            onChange={(e) => setNueva(e.target.value)}
+            required
+          />
         </label>
-        <label>Repite la contraseña nueva
-          <input type="password" autoComplete="new-password" value={repetida} onChange={(e) => setRepetida(e.target.value)} required />
+        <label>
+          Repite la contraseña nueva
+          <input
+            type="password"
+            autoComplete="new-password"
+            value={repetida}
+            onChange={(e) => setRepetida(e.target.value)}
+            required
+          />
         </label>
-        {aviso && <p className="aviso" role="alert">{aviso}</p>}
-        {hecho && <p className="sub" role="status">Contraseña cambiada.</p>}
-        <div className="acciones"><button className="btn suave" type="submit" disabled={ocupado}>{ocupado ? 'Cifrando…' : 'Cambiar contraseña'}</button></div>
+        {aviso && (
+          <p className="aviso" role="alert">
+            {aviso}
+          </p>
+        )}
+        {hecho && (
+          <p className="sub" role="status">
+            Contraseña cambiada.
+          </p>
+        )}
+        <div className="acciones">
+          <button className="btn suave" type="submit" disabled={ocupado}>
+            {ocupado ? 'Cifrando…' : 'Cambiar contraseña'}
+          </button>
+        </div>
       </form>
     </section>
   )

@@ -26,7 +26,9 @@ export function GastosDelMes({ gastos, partidas, cuentas, mes, onBorrar }: Props
         <h2 id="t-gastos">Apuntado en {nombreMes(mes).toLowerCase()}</h2>
         <Importe valor={total} />
       </div>
-      {!gastos.length && <p className="vacio con-borde">Aún no has apuntado gastos variables ni aportaciones este mes.</p>}
+      {!gastos.length && (
+        <p className="vacio con-borde">Aún no has apuntado gastos variables ni aportaciones este mes.</p>
+      )}
       {[...porDia].map(([dia, items]) => (
         <div key={dia}>
           <div className="dia">{nombreDia(dia)}</div>
@@ -36,7 +38,11 @@ export function GastosDelMes({ gastos, partidas, cuentas, mes, onBorrar }: Props
                 <span className="punto" style={{ background: `var(--c-${g.categoria})` }} />
                 <div>
                   <div className="nombre">{g.nombre || NOMBRE_CORTO[g.categoria]}</div>
-                  <div className="donde">{NOMBRE_CORTO[g.categoria]}{nombrePartida(g, partidas) && ` · ${nombrePartida(g, partidas)}`}{cuentas.find((c) => c.id === g.cuenta) && ` · ${cuentas.find((c) => c.id === g.cuenta)?.nombre}`}</div>
+                  <div className="donde">
+                    {NOMBRE_CORTO[g.categoria]}
+                    {nombrePartida(g, partidas) && ` · ${nombrePartida(g, partidas)}`}
+                    {cuentas.find((c) => c.id === g.cuenta) && ` · ${cuentas.find((c) => c.id === g.cuenta)?.nombre}`}
+                  </div>
                 </div>
                 <div className="derecha">
                   <Importe valor={g.importe} />

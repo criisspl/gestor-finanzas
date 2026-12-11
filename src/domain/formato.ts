@@ -18,7 +18,11 @@ export function nombreMes(mes: string): string {
 }
 
 export function nombreDia(fecha: string): string {
-  const t = new Date(`${fecha}T12:00:00`).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const t = new Date(`${fecha}T12:00:00`).toLocaleDateString('es-ES', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
   return fecha === hoy() ? `Hoy · ${t}` : t
 }
 

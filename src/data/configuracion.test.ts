@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
-  CLAVE_CONFIGURACION, cargarConfiguracion, guardarConfiguracion, leerConfiguracion, normalizarConfiguracion,
-  seleccionar, sugerirDesdeEntorno, type Almacenamiento, type Configuracion,
+  CLAVE_CONFIGURACION,
+  cargarConfiguracion,
+  guardarConfiguracion,
+  leerConfiguracion,
+  normalizarConfiguracion,
+  seleccionar,
+  sugerirDesdeEntorno,
+  type Almacenamiento,
+  type Configuracion,
 } from './configuracion.ts'
 
 /** localStorage falso en memoria. */
@@ -13,7 +20,9 @@ function memoria(inicial: Record<string, string> = {}): Almacenamiento & { datos
     setItem: (k, v) => void datos.set(k, v),
     removeItem: (k) => void datos.delete(k),
     key: (i) => [...datos.keys()][i] ?? null,
-    get length() { return datos.size },
+    get length() {
+      return datos.size
+    },
   }
 }
 
@@ -40,7 +49,12 @@ describe('guardar y leer la configuración', () => {
   })
 
   it('una configuración guardada que ya no vale se ignora', () => {
-    const a = memoria({ [CLAVE_CONFIGURACION]: JSON.stringify({ proveedor: 'supabase', parametros: { url: 'http://x.test', clave: 'k' } }) })
+    const a = memoria({
+      [CLAVE_CONFIGURACION]: JSON.stringify({
+        proveedor: 'supabase',
+        parametros: { url: 'http://x.test', clave: 'k' },
+      }),
+    })
     expect(leerConfiguracion(a)).toBeNull()
     expect(leerConfiguracion(memoria({ [CLAVE_CONFIGURACION]: 'no es json' }))).toBeNull()
   })
@@ -49,7 +63,10 @@ describe('guardar y leer la configuración', () => {
 describe('la configuración no guarda secretos', () => {
   it('solo persiste proveedor y los campos públicos declarados: lo demás se descarta', () => {
     const a = memoria()
-    guardarConfiguracion({ proveedor: 'local', parametros: { contrasena: 'mi-contraseña-secreta', password: 'x', clave: 'y' } }, a)
+    guardarConfiguracion(
+      { proveedor: 'local', parametros: { contrasena: 'mi-contraseña-secreta', password: 'x', clave: 'y' } },
+      a,
+    )
     const texto = a.getItem(CLAVE_CONFIGURACION)!
     expect(JSON.parse(texto)).toEqual({ version: 1, proveedor: 'local', parametros: {} })
     expect(texto).not.toContain('secreta')
@@ -57,12 +74,21 @@ describe('la configuración no guarda secretos', () => {
 
   it('en supabase solo se guardan url y clave pública, sin espacios', () => {
     const a = memoria()
-    guardarConfiguracion({ proveedor: 'supabase', parametros: { url: ' https://abc.supabase.co ', clave: ' k ', contrasena: 'zzz' } }, a)
-    expect(JSON.parse(a.getItem(CLAVE_CONFIGURACION)!).parametros).toEqual({ url: 'https://abc.supabase.co', clave: 'k' })
+    guardarConfiguracion(
+      { proveedor: 'supabase', parametros: { url: ' https://abc.supabase.co ', clave: ' k ', contrasena: 'zzz' } },
+      a,
+    )
+    expect(JSON.parse(a.getItem(CLAVE_CONFIGURACION)!).parametros).toEqual({
+      url: 'https://abc.supabase.co',
+      clave: 'k',
+    })
   })
 
   it('normalizar también limpia lo que venga de fuera', () => {
-    expect(normalizarConfiguracion({ proveedor: 'demo', parametros: { extra: 'a' } })).toEqual({ proveedor: 'demo', parametros: {} })
+    expect(normalizarConfiguracion({ proveedor: 'demo', parametros: { extra: 'a' } })).toEqual({
+      proveedor: 'demo',
+      parametros: {},
+    })
     expect(normalizarConfiguracion({ proveedor: 3 })).toBeNull()
   })
 })
@@ -81,7 +107,12 @@ describe('selección de proveedor', () => {
 
   it('el entorno solo sugiere: con las dos variables, supabase; sin ellas, ejemplo', () => {
     expect(sugerirDesdeEntorno(env)).toEqual(supabase)
-    for (const e of [{}, { VITE_SUPABASE_URL: 'https://a.test' }, { VITE_SUPABASE_ANON_KEY: 'k' }, { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' }]) {
+    for (const e of [
+      {},
+      { VITE_SUPABASE_URL: 'https://a.test' },
+      { VITE_SUPABASE_ANON_KEY: 'k' },
+      { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
+    ]) {
       expect(sugerirDesdeEntorno(e).proveedor).toBe('demo')
     }
   })
@@ -118,6 +149,11 @@ describe('migración: quien ya usaba la app conserva todo sin pasos manuales', (
   })
 
   it('sesión de Supabase pero sin variables válidas: instalación, sin romper', () => {
-    expect(cargarConfiguracion({ VITE_SUPABASE_URL: 'http://x.test', VITE_SUPABASE_ANON_KEY: 'k' }, memoria({ 'sb-abc-auth-token': '{}' }))).toBeNull()
+    expect(
+      cargarConfiguracion(
+        { VITE_SUPABASE_URL: 'http://x.test', VITE_SUPABASE_ANON_KEY: 'k' },
+        memoria({ 'sb-abc-auth-token': '{}' }),
+      ),
+    ).toBeNull()
   })
 })
