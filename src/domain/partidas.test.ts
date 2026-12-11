@@ -3,10 +3,22 @@ import { consumo, gastadoEn, marcarRecibo, nivelPartida, pendientesPago, reparto
 import type { GastoFijo, GastoVariable, Partida } from './tipos.ts'
 
 const partida = (p: Partial<Partida> & Pick<Partida, 'id'>): Partida => ({
-  mes: '2026-11', nombre: p.id, detalle: null, importe: 100, variable: true, orden: 1, ...p,
+  mes: '2026-11',
+  nombre: p.id,
+  detalle: null,
+  importe: 100,
+  variable: true,
+  orden: 1,
+  ...p,
 })
 const gasto = (importe: number, partida: string | null, fecha = '2026-11-05'): GastoVariable => ({
-  id: `g${importe}${fecha}`, tipo: 'gasto', nombre: null, importe, categoria: 'esencial', fecha, partida,
+  id: `g${importe}${fecha}`,
+  tipo: 'gasto',
+  nombre: null,
+  importe,
+  categoria: 'esencial',
+  fecha,
+  partida,
 })
 
 describe('gastadoEn', () => {
@@ -16,7 +28,14 @@ describe('gastadoEn', () => {
     expect(gastadoEn(p, gastos)).toBe(0.3)
   })
   it('los gastos sin campo partida (anteriores) no cuentan en ninguna', () => {
-    const viejo: GastoVariable = { id: 'v', tipo: 'gasto', nombre: null, importe: 20, categoria: 'esencial', fecha: '2026-11-05' }
+    const viejo: GastoVariable = {
+      id: 'v',
+      tipo: 'gasto',
+      nombre: null,
+      importe: 20,
+      categoria: 'esencial',
+      fecha: '2026-11-05',
+    }
     expect(gastadoEn(partida({ id: 'a' }), [viejo])).toBe(0)
   })
 })

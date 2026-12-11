@@ -15,10 +15,14 @@ export function Pestanas({ meses, activo, siguiente, onElegir, onAdelantar }: Pr
     <div className="pestanas-caja">
       <nav className="pestanas" aria-label="Meses de nómina">
         {meses.map((m) => (
-          <button key={m} type="button" aria-current={m === activo ? 'true' : undefined} onClick={() => onElegir(m)}>{nombreMes(m)}</button>
+          <button key={m} type="button" aria-current={m === activo ? 'true' : undefined} onClick={() => onElegir(m)}>
+            {nombreMes(m)}
+          </button>
         ))}
       </nav>
-      <button type="button" className="anadir" onClick={onAdelantar}>+ Adelantar {nombreMes(siguiente).toLowerCase()}</button>
+      <button type="button" className="anadir" onClick={onAdelantar}>
+        + Adelantar {nombreMes(siguiente).toLowerCase()}
+      </button>
     </div>
   )
 }

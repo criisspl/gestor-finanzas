@@ -1,10 +1,40 @@
 import { describe, expect, it } from 'vitest'
-import { cobrosPendientes, estaSaldada, pagadoDe, pagosDe, partidaSugerida, restanteDe, totalCobros, totalesDeudas } from './deudas.ts'
+import {
+  cobrosPendientes,
+  estaSaldada,
+  pagadoDe,
+  pagosDe,
+  partidaSugerida,
+  restanteDe,
+  totalCobros,
+  totalesDeudas,
+} from './deudas.ts'
 import type { Cobro, Deuda, PagoDeuda, Partida } from './tipos.ts'
 
-const deuda = (d: Partial<Deuda> & Pick<Deuda, 'id'>): Deuda => ({ nombre: d.id, detalle: null, importe: 100, estado: null, estadoTexto: null, ...d })
-const pago = (deuda: string, importe: number, fecha = '2026-11-05'): PagoDeuda => ({ id: `${deuda}${importe}${fecha}`, deuda, importe, fecha, gasto: null })
-const cobro = (c: Partial<Cobro> & Pick<Cobro, 'id'>): Cobro => ({ mes: '2026-11', nombre: c.id, detalle: null, importe: 10, cobrado: false, fechaCobro: null, ...c })
+const deuda = (d: Partial<Deuda> & Pick<Deuda, 'id'>): Deuda => ({
+  nombre: d.id,
+  detalle: null,
+  importe: 100,
+  estado: null,
+  estadoTexto: null,
+  ...d,
+})
+const pago = (deuda: string, importe: number, fecha = '2026-11-05'): PagoDeuda => ({
+  id: `${deuda}${importe}${fecha}`,
+  deuda,
+  importe,
+  fecha,
+  gasto: null,
+})
+const cobro = (c: Partial<Cobro> & Pick<Cobro, 'id'>): Cobro => ({
+  mes: '2026-11',
+  nombre: c.id,
+  detalle: null,
+  importe: 10,
+  cobrado: false,
+  fechaCobro: null,
+  ...c,
+})
 
 describe('pagadoDe y restanteDe', () => {
   it('suma solo los pagos de esa deuda, a céntimos', () => {
@@ -56,7 +86,15 @@ describe('cobros', () => {
 })
 
 describe('partidaSugerida', () => {
-  const pt = (id: string, nombre: string): Partida => ({ id, mes: '2026-11', nombre, detalle: null, importe: 50, variable: false, orden: 1 })
+  const pt = (id: string, nombre: string): Partida => ({
+    id,
+    mes: '2026-11',
+    nombre,
+    detalle: null,
+    importe: 50,
+    variable: false,
+    orden: 1,
+  })
   const partidas = [pt('a', 'Comida'), pt('b', 'Cuota préstamo'), pt('c', 'Klarna')]
 
   it('elige la partida que comparte una palabra con la deuda, sin mirar tildes ni mayúsculas', () => {

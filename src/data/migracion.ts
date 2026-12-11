@@ -44,7 +44,11 @@ export class SinDatos extends Error {
 export class MigracionFallida extends Error {
   readonly destinoRestaurado: boolean
   constructor(destinoRestaurado: boolean) {
-    super(destinoRestaurado ? 'La migración falló; el destino sigue como estaba' : 'La migración falló y no se pudo comprobar el destino')
+    super(
+      destinoRestaurado
+        ? 'La migración falló; el destino sigue como estaba'
+        : 'La migración falló y no se pudo comprobar el destino',
+    )
     this.name = 'MigracionFallida'
     this.destinoRestaurado = destinoRestaurado
   }
@@ -107,21 +111,32 @@ function cadenaBase64(v: unknown, maximo: number): v is string {
 
 /** Fichero → sobre limpio (solo los campos conocidos). Lanza FicheroNoValido. */
 export function leerFichero(texto: string): Sobre {
-  if (typeof texto !== 'string' || texto.length > TAMANO_MAXIMO_FICHERO) throw new FicheroNoValido('El fichero es demasiado grande.')
+  if (typeof texto !== 'string' || texto.length > TAMANO_MAXIMO_FICHERO)
+    throw new FicheroNoValido('El fichero es demasiado grande.')
   let datos: unknown
   try {
     datos = JSON.parse(texto)
   } catch {
     throw new FicheroNoValido('El fichero no es válido: no se puede leer.')
   }
-  if (!esObjeto(datos) || datos.formato !== FORMATO_FICHERO) throw new FicheroNoValido('El fichero no es una copia de esta app.')
-  if (datos.version !== VERSION_FICHERO) throw new FicheroNoValido('Este fichero es de una versión que esta app no sabe leer.')
+  if (!esObjeto(datos) || datos.formato !== FORMATO_FICHERO)
+    throw new FicheroNoValido('El fichero no es una copia de esta app.')
+  if (datos.version !== VERSION_FICHERO)
+    throw new FicheroNoValido('Este fichero es de una versión que esta app no sabe leer.')
   const s = datos.sobre
   if (!esObjeto(s)) throw new FicheroNoValido('El fichero está incompleto.')
   const { version, sal, iteraciones, iv, cifrado } = s
-  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1 || version > 6) throw new FicheroNoValido('El fichero usa una versión de cifrado desconocida.')
-  if (typeof iteraciones !== 'number' || !Number.isInteger(iteraciones) || iteraciones < 1 || iteraciones > ITERACIONES_MAXIMAS) throw new FicheroNoValido('El fichero tiene parámetros de cifrado fuera de rango.')
-  if (!cadenaBase64(sal, 64) || !cadenaBase64(iv, 64) || !cadenaBase64(cifrado, TAMANO_MAXIMO_FICHERO)) throw new FicheroNoValido('El fichero está estropeado.')
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1 || version > 6)
+    throw new FicheroNoValido('El fichero usa una versión de cifrado desconocida.')
+  if (
+    typeof iteraciones !== 'number' ||
+    !Number.isInteger(iteraciones) ||
+    iteraciones < 1 ||
+    iteraciones > ITERACIONES_MAXIMAS
+  )
+    throw new FicheroNoValido('El fichero tiene parámetros de cifrado fuera de rango.')
+  if (!cadenaBase64(sal, 64) || !cadenaBase64(iv, 64) || !cadenaBase64(cifrado, TAMANO_MAXIMO_FICHERO))
+    throw new FicheroNoValido('El fichero está estropeado.')
   return { version: version as Sobre['version'], sal, iteraciones, iv, cifrado }
 }
 
@@ -129,13 +144,16 @@ export function leerFichero(texto: string): Sobre {
 export function validarEstado(valor: unknown): Estado {
   if (!esObjeto(valor)) throw new FicheroNoValido('Los datos del fichero están estropeados.')
   for (const lista of ['movimientos', 'notas', 'partidas', 'deudas', 'pagos', 'cobros'] as const) {
-    if (valor[lista] !== undefined && !Array.isArray(valor[lista])) throw new FicheroNoValido('Los datos del fichero están estropeados.')
+    if (valor[lista] !== undefined && !Array.isArray(valor[lista]))
+      throw new FicheroNoValido('Los datos del fichero están estropeados.')
   }
   for (const mapa of ['recibos', 'meses', 'ajustes', 'patrimonio'] as const) {
-    if (valor[mapa] !== undefined && !esObjeto(valor[mapa])) throw new FicheroNoValido('Los datos del fichero están estropeados.')
+    if (valor[mapa] !== undefined && !esObjeto(valor[mapa]))
+      throw new FicheroNoValido('Los datos del fichero están estropeados.')
   }
   const ajustes = valor.ajustes as Record<string, unknown> | undefined
-  if (ajustes && (typeof ajustes.diaInicio !== 'number' || !Array.isArray(ajustes.cuentas))) throw new FicheroNoValido('Los ajustes del fichero están estropeados.')
+  if (ajustes && (typeof ajustes.diaInicio !== 'number' || !Array.isArray(ajustes.cuentas)))
+    throw new FicheroNoValido('Los ajustes del fichero están estropeados.')
   return normalizarEstado(valor as Partial<Estado>)
 }
 
@@ -171,7 +189,14 @@ export interface OpcionesMigracion {
  * El origen solo se lee. Después de escribir se vuelve a leer el destino y se comprueba que se abre y coincide:
  * si algo falla, se intenta dejar el destino como estaba y se avisa con MigracionFallida.
  */
-export async function migrar({ fuente, destino, contrasena, sobrescribir = false, copiaPrevia, iteraciones }: OpcionesMigracion): Promise<void> {
+export async function migrar({
+  fuente,
+  destino,
+  contrasena,
+  sobrescribir = false,
+  copiaPrevia,
+  iteraciones,
+}: OpcionesMigracion): Promise<void> {
   const estado = await fuente.leerEstado(contrasena)
   const previo = await destino.leer()
   if (previo) {
@@ -193,7 +218,8 @@ export async function migrar({ fuente, destino, contrasena, sobrescribir = false
     const escrito = await destino.leer()
     if (!escrito) throw new Error('El destino no guardó los datos')
     const copia = await descifrar<Partial<Estado>>(await abrirLlave(contrasena, escrito), escrito, destino.usuario)
-    if (JSON.stringify(normalizarEstado(copia)) !== JSON.stringify(normalizarEstado(estado))) throw new Error('Lo guardado no coincide con el origen')
+    if (JSON.stringify(normalizarEstado(copia)) !== JSON.stringify(normalizarEstado(estado)))
+      throw new Error('Lo guardado no coincide con el origen')
   } catch {
     let restaurado: boolean
     try {

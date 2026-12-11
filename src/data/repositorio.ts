@@ -1,6 +1,22 @@
 import type {
-  Ajustes, Cobro, DatosMes, Deuda, GastoVariable, Meses, Movimiento, NuevaDeuda, NuevaNota, NuevaPartida, NuevoCobro, NuevoMovimiento, NuevoPagoDeuda, Nota,
-  PagoDeuda, Partida, Patrimonio, Recibos,
+  Ajustes,
+  Cobro,
+  DatosMes,
+  Deuda,
+  GastoVariable,
+  Meses,
+  Movimiento,
+  NuevaDeuda,
+  NuevaNota,
+  NuevaPartida,
+  NuevoCobro,
+  NuevoMovimiento,
+  NuevoPagoDeuda,
+  Nota,
+  PagoDeuda,
+  Partida,
+  Patrimonio,
+  Recibos,
 } from '../domain/tipos'
 
 /** Cambio de saldo de una cuenta en un mes. Se aplica en el mismo guardado que la operación que lo causa. */
@@ -46,7 +62,10 @@ export interface Repositorio {
   borrarDeuda(id: string): Promise<void>
   listarPagos(): Promise<PagoDeuda[]>
   /** Guarda el pago y, si se pasa `gasto` (pago restado de una partida), también ese gasto enlazado. */
-  registrarPago(pago: NuevoPagoDeuda, gasto: Omit<GastoVariable, 'id'> | null): Promise<{ pago: PagoDeuda; gasto: GastoVariable | null }>
+  registrarPago(
+    pago: NuevoPagoDeuda,
+    gasto: Omit<GastoVariable, 'id'> | null,
+  ): Promise<{ pago: PagoDeuda; gasto: GastoVariable | null }>
   /** Borra el pago y el gasto que creó, si lo hubo. */
   borrarPago(id: string): Promise<void>
   listarCobros(): Promise<Cobro[]>

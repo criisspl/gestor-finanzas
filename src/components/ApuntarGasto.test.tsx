@@ -23,7 +23,14 @@ describe('ApuntarGasto', () => {
 
     await waitFor(() => expect(onApuntar).toHaveBeenCalledTimes(1))
     expect(onApuntar).toHaveBeenCalledWith(
-      expect.objectContaining({ tipo: 'gasto', categoria: 'esencial', importe: 1234.56, nombre: 'Mercadona', cuenta: 'c1', partida: null }),
+      expect.objectContaining({
+        tipo: 'gasto',
+        categoria: 'esencial',
+        importe: 1234.56,
+        nombre: 'Mercadona',
+        cuenta: 'c1',
+        partida: null,
+      }),
     )
     // Tras apuntar se limpia el formulario
     await waitFor(() => expect((screen.getByLabelText('Importe (€)') as HTMLInputElement).value).toBe(''))
@@ -36,7 +43,9 @@ describe('ApuntarGasto', () => {
     await user.type(screen.getByLabelText('Importe (€)'), 'abc')
     await user.click(screen.getByRole('button', { name: 'Apuntar' }))
 
-    expect((await screen.findByRole('alert')).textContent).toBe('El importe tiene que ser un número mayor que 0, por ejemplo 12,50.')
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'El importe tiene que ser un número mayor que 0, por ejemplo 12,50.',
+    )
     expect(onApuntar).not.toHaveBeenCalled()
   })
 

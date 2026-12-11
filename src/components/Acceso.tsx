@@ -17,7 +17,9 @@ export function Acceso({ db }: { db: SupabaseClient }) {
     return (
       <div className="bienvenida">
         <h2>Revisa tu correo</h2>
-        <p className="sub">Te hemos enviado un enlace a <b>{email}</b>. Ábrelo en este dispositivo para entrar.</p>
+        <p className="sub">
+          Te hemos enviado un enlace a <b>{email}</b>. Ábrelo en este dispositivo para entrar.
+        </p>
       </div>
     )
   }
@@ -26,11 +28,27 @@ export function Acceso({ db }: { db: SupabaseClient }) {
     <form className="bienvenida" onSubmit={enviar}>
       <h2>Entra con tu correo</h2>
       <p className="sub">Sin contraseñas: te mandamos un enlace para entrar. Tus datos solo los ves tú.</p>
-      <label className="campo">Correo electrónico
-        <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+      <label className="campo">
+        Correo electrónico
+        <input
+          id="email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
       </label>
-      {estado === 'error' && <p className="aviso" role="alert">No se pudo enviar el enlace. Comprueba el correo e inténtalo de nuevo.</p>}
-      <div><button className="btn primario" type="submit" disabled={estado === 'enviando'}>{estado === 'enviando' ? 'Enviando…' : 'Enviarme el enlace'}</button></div>
+      {estado === 'error' && (
+        <p className="aviso" role="alert">
+          No se pudo enviar el enlace. Comprueba el correo e inténtalo de nuevo.
+        </p>
+      )}
+      <div>
+        <button className="btn primario" type="submit" disabled={estado === 'enviando'}>
+          {estado === 'enviando' ? 'Enviando…' : 'Enviarme el enlace'}
+        </button>
+      </div>
     </form>
   )
 }

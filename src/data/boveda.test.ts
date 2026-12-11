@@ -32,7 +32,9 @@ function almacenFalso(sinCifrar: Estado | null = null) {
 }
 
 /** Sobre real de la versión 5 (formato actual antes de AAD), contraseña «contraseña-fixture». No regenerar: es el fixture de compatibilidad. */
-const SOBRE_V5: Sobre = JSON.parse('{"version":5,"sal":"llMcu/zoCPiqRVi4cdDm7g==","iteraciones":1000,"iv":"s0d1BNCp24NqtXou","cifrado":"SdrKX9yRBoHGyfZRnQjG9yPrhV3PgHPAE1x4Dx0U/cabKtVMZpwTzK2SffRfb6Qca0WtOxxJ/9/b3/M35gqr18QfSBWQj1ZPdkUMpqKIb3cIv/Nbqgjce+MoHoG+oUQze3d4C4aoqwoHLbvPxXnu1kTpdaDHLa/3bySKAwDP+QhXxtRA7N3t6Ds1QFK/FlXoLazbV2JLRm8+JpH50FRC/in58nBwQmrsSgIcZgxAm1DvEv6mKM9OhSeNgOLf1qhQrOWRPGTowyvkcCop+Qx/+F1PGCdh4l8HmDVKY1iXWSk9ftPj9kHL2ClS9qFIGdjpX7gb5PQCMDqpK9QVme5bvoVNEgZtQYs7hyF2mPC6FhZARh+CwYC2+M85YiLKXM9ROZAt7l5Drvw="}') as Sobre
+const SOBRE_V5: Sobre = JSON.parse(
+  '{"version":5,"sal":"llMcu/zoCPiqRVi4cdDm7g==","iteraciones":1000,"iv":"s0d1BNCp24NqtXou","cifrado":"SdrKX9yRBoHGyfZRnQjG9yPrhV3PgHPAE1x4Dx0U/cabKtVMZpwTzK2SffRfb6Qca0WtOxxJ/9/b3/M35gqr18QfSBWQj1ZPdkUMpqKIb3cIv/Nbqgjce+MoHoG+oUQze3d4C4aoqwoHLbvPxXnu1kTpdaDHLa/3bySKAwDP+QhXxtRA7N3t6Ds1QFK/FlXoLazbV2JLRm8+JpH50FRC/in58nBwQmrsSgIcZgxAm1DvEv6mKM9OhSeNgOLf1qhQrOWRPGTowyvkcCop+Qx/+F1PGCdh4l8HmDVKY1iXWSk9ftPj9kHL2ClS9qFIGdjpX7gb5PQCMDqpK9QVme5bvoVNEgZtQYs7hyF2mPC6FhZARh+CwYC2+M85YiLKXM9ROZAt7l5Drvw="}',
+) as Sobre
 
 const antiguo: Estado = {
   movimientos: [{ id: 'm1', tipo: 'ingreso', nombre: 'Nómina', importe: 1250 }],
@@ -64,7 +66,13 @@ describe('bóveda', () => {
   it('cada cambio se guarda cifrado y se recupera con la contraseña', async () => {
     const almacen = almacenFalso()
     const repo = await crearBoveda(almacen, 'contraseña', IT)
-    const gasto = await repo.crearMovimiento({ tipo: 'gasto', nombre: 'Súper', importe: 40, categoria: 'esencial', fecha: '2026-10-01' })
+    const gasto = await repo.crearMovimiento({
+      tipo: 'gasto',
+      nombre: 'Súper',
+      importe: 40,
+      categoria: 'esencial',
+      fecha: '2026-10-01',
+    })
     await repo.guardarPatrimonio({ fondoEmergencia: 500, totalInvertido: 0 })
 
     // como si hubiera borrado los datos del navegador y vuelto a entrar
@@ -89,8 +97,22 @@ describe('bóveda', () => {
   it('partidas, gastos con partida y recibos se guardan cifrados y se recuperan', async () => {
     const almacen = almacenFalso()
     const repo = await crearBoveda(almacen, 'contraseña', IT)
-    const partida = await repo.crearPartida({ mes: '2026-11', nombre: 'Comida secreta', detalle: null, importe: 250, variable: true, orden: 1 })
-    const gasto = await repo.crearMovimiento({ tipo: 'gasto', nombre: 'Súper', importe: 40, categoria: 'esencial', fecha: '2026-11-02', partida: partida.id })
+    const partida = await repo.crearPartida({
+      mes: '2026-11',
+      nombre: 'Comida secreta',
+      detalle: null,
+      importe: 250,
+      variable: true,
+      orden: 1,
+    })
+    const gasto = await repo.crearMovimiento({
+      tipo: 'gasto',
+      nombre: 'Súper',
+      importe: 40,
+      categoria: 'esencial',
+      fecha: '2026-11-02',
+      partida: partida.id,
+    })
     await repo.marcarRecibo('2026-11', 'f1', true)
     expect(almacen.sobre?.version).toBe(6)
     expect(almacen.sobre?.cifrado).not.toContain('secreta')
@@ -110,7 +132,11 @@ describe('bóveda', () => {
     const almacen = almacenFalso()
     const llave = await crearLlave('contraseña', IT)
     const nota = { id: 'n1', tipo: 'ok', titulo: null, texto: 'x' }
-    const v2: Sobre = await cifrarAntiguo(llave, { movimientos: antiguo.movimientos, notas: [nota], patrimonio: antiguo.patrimonio }, 2)
+    const v2: Sobre = await cifrarAntiguo(
+      llave,
+      { movimientos: antiguo.movimientos, notas: [nota], patrimonio: antiguo.patrimonio },
+      2,
+    )
     const repo = await abrirBoveda(almacen, v2, 'contraseña')
     expect(await repo.listarNotas()).toEqual([nota])
     expect(await repo.listarPartidas()).toEqual([])
@@ -152,13 +178,22 @@ describe('bóveda', () => {
 
     const otra = await abrirBoveda(almacen, almacen.sobre!, 'contraseña')
     expect((await otra.leerAjustes()).diaInicio).toBe(25)
-    expect((await otra.listarMeses())['2026-11']).toEqual({ nomina: 1500, nominaRecibida: true, arrastreReal: null, saldos: { c1: 70 } })
+    expect((await otra.listarMeses())['2026-11']).toEqual({
+      nomina: 1500,
+      nominaRecibida: true,
+      arrastreReal: null,
+      saldos: { c1: 70 },
+    })
   })
 
   it('abre un sobre de la versión 4 (sin deudas ni cobros) y los completa vacíos', async () => {
     const almacen = almacenFalso()
     const llave = await crearLlave('contraseña', IT)
-    const v4: Sobre = await cifrarAntiguo(llave, { movimientos: antiguo.movimientos, partidas: [], recibos: {}, meses: {} }, 4)
+    const v4: Sobre = await cifrarAntiguo(
+      llave,
+      { movimientos: antiguo.movimientos, partidas: [], recibos: {}, meses: {} },
+      4,
+    )
     const repo = await abrirBoveda(almacen, v4, 'contraseña')
     expect(await repo.listarDeudas()).toEqual([])
     expect(await repo.listarPagos()).toEqual([])
@@ -170,7 +205,13 @@ describe('bóveda', () => {
   it('deudas, pagos y cobros se guardan cifrados y se recuperan', async () => {
     const almacen = almacenFalso()
     const repo = await crearBoveda(almacen, 'contraseña', IT)
-    const deuda = await repo.crearDeuda({ nombre: 'Préstamo reservado', detalle: null, importe: 300, estado: 'mal', estadoTexto: 'Vencida' })
+    const deuda = await repo.crearDeuda({
+      nombre: 'Préstamo reservado',
+      detalle: null,
+      importe: 300,
+      estado: 'mal',
+      estadoTexto: 'Vencida',
+    })
     const cobro = await repo.crearCobro({ mes: '2026-11', nombre: 'Cobro reservado', detalle: null, importe: 80 })
     await repo.actualizarCobro({ ...cobro, cobrado: true, fechaCobro: '2026-11-10' })
     expect(almacen.sobre?.cifrado).not.toContain('reservado')
@@ -254,7 +295,9 @@ describe('bóveda', () => {
       const almacen = almacenFalso(antiguo)
       const repo = await crearBoveda(almacen, 'contraseña', IT)
       const antes = almacen.sobre
-      await expect(repo.cambiarContrasena!('equivocada', 'otra-contraseña')).rejects.toBeInstanceOf(ContrasenaIncorrecta)
+      await expect(repo.cambiarContrasena!('equivocada', 'otra-contraseña')).rejects.toBeInstanceOf(
+        ContrasenaIncorrecta,
+      )
       expect(almacen.sobre).toBe(antes)
       await abrirBoveda(almacen, almacen.sobre!, 'contraseña')
     })
@@ -310,11 +353,17 @@ describe('bóveda', () => {
       const almacen = Object.assign(almacenFalso(), { usuario: 'usuario-1' })
       await crearBoveda(almacen, 'contraseña', IT)
       const sobre = almacen.sobre!
-      await expect(abrirBoveda(Object.assign(almacenFalso(), { usuario: 'usuario-2' }), sobre, 'contraseña')).rejects.toBeInstanceOf(ContrasenaIncorrecta)
-      await expect(abrirBoveda(almacen, { ...sobre, version: 5 }, 'contraseña')).rejects.toBeInstanceOf(ContrasenaIncorrecta)
+      await expect(
+        abrirBoveda(Object.assign(almacenFalso(), { usuario: 'usuario-2' }), sobre, 'contraseña'),
+      ).rejects.toBeInstanceOf(ContrasenaIncorrecta)
+      await expect(abrirBoveda(almacen, { ...sobre, version: 5 }, 'contraseña')).rejects.toBeInstanceOf(
+        ContrasenaIncorrecta,
+      )
       const bytes = atob(sobre.cifrado)
       const tocado = btoa(String.fromCharCode(bytes.charCodeAt(0) ^ 1) + bytes.slice(1))
-      await expect(abrirBoveda(almacen, { ...sobre, cifrado: tocado }, 'contraseña')).rejects.toBeInstanceOf(ContrasenaIncorrecta)
+      await expect(abrirBoveda(almacen, { ...sobre, cifrado: tocado }, 'contraseña')).rejects.toBeInstanceOf(
+        ContrasenaIncorrecta,
+      )
     })
   })
 })

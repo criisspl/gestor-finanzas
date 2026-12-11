@@ -104,7 +104,9 @@ describe('cifrado', () => {
       const sobre = await cifrar(llave, 'dato', 'usuario-1')
       const bytes = atob(sobre.cifrado)
       const tocado = btoa(String.fromCharCode(bytes.charCodeAt(0) ^ 1) + bytes.slice(1))
-      await expect(descifrar(llave, { ...sobre, cifrado: tocado }, 'usuario-1')).rejects.toBeInstanceOf(ContrasenaIncorrecta)
+      await expect(descifrar(llave, { ...sobre, cifrado: tocado }, 'usuario-1')).rejects.toBeInstanceOf(
+        ContrasenaIncorrecta,
+      )
     })
   })
 })

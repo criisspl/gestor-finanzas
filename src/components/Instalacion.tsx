@@ -6,7 +6,11 @@ import { buscarProveedor, PROVEEDORES } from '../data/proveedores/index.ts'
  * Dónde guarda cada persona sus datos. Primer arranque y acceso desde Ajustes.
  * `sugerida` viene preseleccionada (el instalador solo sugiere); `onCancelar` solo existe si ya hay una configuración.
  */
-export function Instalacion({ sugerida, onGuardar, onCancelar }: {
+export function Instalacion({
+  sugerida,
+  onGuardar,
+  onCancelar,
+}: {
   sugerida: Configuracion
   onGuardar: (c: Configuracion) => void
   onCancelar?: () => void
@@ -32,21 +36,35 @@ export function Instalacion({ sugerida, onGuardar, onCancelar }: {
   return (
     <form className="bienvenida" onSubmit={enviar} noValidate>
       <h2>¿Dónde quieres guardar tus datos?</h2>
-      <p className="sub">Tú decides. Puedes cambiarlo más tarde desde Ajustes; los datos ya guardados no se mueven solos de un sitio a otro.</p>
+      <p className="sub">
+        Tú decides. Puedes cambiarlo más tarde desde Ajustes; los datos ya guardados no se mueven solos de un sitio a
+        otro.
+      </p>
       <fieldset className="opciones">
         <legend className="sr">Dónde guardar los datos</legend>
         {PROVEEDORES.map((p) => (
           <label key={p.id} className="opcion">
-            <input type="radio" name="proveedor" value={p.id} checked={p.id === proveedor.id} onChange={() => { setId(p.id); setErrores({}) }} />
+            <input
+              type="radio"
+              name="proveedor"
+              value={p.id}
+              checked={p.id === proveedor.id}
+              onChange={() => {
+                setId(p.id)
+                setErrores({})
+              }}
+            />
             <span>
-              <b>{p.nombre}</b>{p.id === sugerida.proveedor && ' · sugerido'}
+              <b>{p.nombre}</b>
+              {p.id === sugerida.proveedor && ' · sugerido'}
               <span className="sub"> {p.descripcion}</span>
             </span>
           </label>
         ))}
       </fieldset>
       {proveedor.campos.map((c) => (
-        <label key={`${proveedor.id}-${c.clave}`} className="campo">{c.etiqueta}
+        <label key={`${proveedor.id}-${c.clave}`} className="campo">
+          {c.etiqueta}
           <input
             id={`inst-${c.clave}`}
             type={c.secreto ? 'password' : 'text'}
@@ -56,16 +74,31 @@ export function Instalacion({ sugerida, onGuardar, onCancelar }: {
             onChange={(e) => setParametros({ ...parametros, [c.clave]: e.target.value })}
             aria-invalid={!!errores[c.clave]}
           />
-          {errores[c.clave] && <span className="aviso" role="alert">{errores[c.clave]}</span>}
+          {errores[c.clave] && (
+            <span className="aviso" role="alert">
+              {errores[c.clave]}
+            </span>
+          )}
         </label>
       ))}
       <p className="nota-demo">
-        Tus datos se cifran con una contraseña que eliges tú y que <b>no se guarda en ningún sitio</b>. Si la pierdes, pierdes los datos: nadie puede recuperarlos.
+        Tus datos se cifran con una contraseña que eliges tú y que <b>no se guarda en ningún sitio</b>. Si la pierdes,
+        pierdes los datos: nadie puede recuperarlos.
       </p>
-      {fallo && <p className="aviso" role="alert">{fallo}</p>}
+      {fallo && (
+        <p className="aviso" role="alert">
+          {fallo}
+        </p>
+      )}
       <div className="acciones">
-        <button className="btn primario" type="submit">Guardar y continuar</button>
-        {onCancelar && <button className="btn suave" type="button" onClick={onCancelar}>Cancelar</button>}
+        <button className="btn primario" type="submit">
+          Guardar y continuar
+        </button>
+        {onCancelar && (
+          <button className="btn suave" type="button" onClick={onCancelar}>
+            Cancelar
+          </button>
+        )}
       </div>
     </form>
   )

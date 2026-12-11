@@ -4,7 +4,17 @@ import { consumo, gastadoEn, pendientesPago } from './partidas.ts'
 import { redondear } from './reglas.ts'
 import {
   DATOS_MES_VACIO,
-  type Cobro, type Cuenta, type DatosMes, type Deuda, type GastoFijo, type GastoVariable, type Meses, type NuevaDeuda, type NuevaPartida, type Partida, type Recibos,
+  type Cobro,
+  type Cuenta,
+  type DatosMes,
+  type Deuda,
+  type GastoFijo,
+  type GastoVariable,
+  type Meses,
+  type NuevaDeuda,
+  type NuevaPartida,
+  type Partida,
+  type Recibos,
 } from './tipos.ts'
 
 /** Todo lo que hace falta para calcular el arrastre entre meses. */
@@ -97,7 +107,12 @@ export interface PlanTraspasos {
 }
 
 /** Cómo repartir lo cobrado entre las cuentas. null si todavía no hay cuentas. */
-export function planTraspasos(cuentas: Cuenta[], partidas: Partida[], nomina: number, arrastreMes: number): PlanTraspasos | null {
+export function planTraspasos(
+  cuentas: Cuenta[],
+  partidas: Partida[],
+  nomina: number,
+  arrastreMes: number,
+): PlanTraspasos | null {
   const [principal, ...otras] = cuentas
   if (!principal) return null
   const total = (ps: Partida[]) => redondear(ps.reduce((a, p) => a + p.importe, 0))
@@ -169,10 +184,19 @@ export function prepararCierre(mes: string, entrada: EntradaCierre, ctx: Context
   if (entrada.nomina !== undefined && !actual.nominaRecibida && anterior) {
     const { pendientes, total } = pendientesPago(ctx.fijos, ctx.recibos, anterior)
     for (const f of pendientes) {
-      partidasNuevas.push({ mes, nombre: `Pendiente: ${f.nombre}`, detalle: 'Recibo sin pagar del mes anterior', importe: f.importe, variable: false, orden: ++orden, cuenta: ctx.cuentas[0]?.id ?? null })
+      partidasNuevas.push({
+        mes,
+        nombre: `Pendiente: ${f.nombre}`,
+        detalle: 'Recibo sin pagar del mes anterior',
+        importe: f.importe,
+        variable: false,
+        orden: ++orden,
+        cuenta: ctx.cuentas[0]?.id ?? null,
+      })
     }
     cobrosMovidos = ctx.cobros.filter((c) => c.mes === anterior && !c.cobrado).map((c) => ({ ...c, mes }))
-    if (sobrante === undefined && actual.arrastreReal === null) sobrante = redondear(sobranteDe(anterior, ctx.ciclo) + total)
+    if (sobrante === undefined && actual.arrastreReal === null)
+      sobrante = redondear(sobranteDe(anterior, ctx.ciclo) + total)
     if (pendientes.length) resumen.push(`${pendientes.length} recibo(s) sin pagar pasados a este mes`)
     if (cobrosMovidos.length) resumen.push(`${cobrosMovidos.length} cobro(s) pendientes pasados a este mes`)
   }
@@ -184,15 +208,38 @@ export function prepararCierre(mes: string, entrada: EntradaCierre, ctx: Context
     if (!cuenta || saldo >= 0) continue
     const falta = redondear(-saldo)
     const partida = partidasMes.find((p) => igual(p.nombre, nombreSaldar(cuenta)))
-    if (!partida) partidasNuevas.push({ mes, nombre: nombreSaldar(cuenta), detalle: null, importe: falta, variable: false, orden: ++orden, cuenta: id })
+    if (!partida)
+      partidasNuevas.push({
+        mes,
+        nombre: nombreSaldar(cuenta),
+        detalle: null,
+        importe: falta,
+        variable: false,
+        orden: ++orden,
+        cuenta: id,
+      })
     else if (partida.importe !== falta) partidasCambiadas.push({ ...partida, importe: falta })
     const deuda = ctx.deudas.find((d) => igual(d.nombre, nombreDescubierto(cuenta)))
-    if (!deuda) deudasNuevas.push({ nombre: nombreDescubierto(cuenta), detalle: 'Se salda con la nómina', importe: falta, estado: null, estadoTexto: null })
+    if (!deuda)
+      deudasNuevas.push({
+        nombre: nombreDescubierto(cuenta),
+        detalle: 'Se salda con la nómina',
+        importe: falta,
+        estado: null,
+        estadoTexto: null,
+      })
     else if (deuda.importe !== falta) deudasCambiadas.push({ ...deuda, importe: falta })
     resumen.push(`Descubierto en ${cuenta.nombre}: ${euros(falta)} a saldar`)
   }
 
-  const fijoNuevo = entrada.fijoNuevo ? { tipo: 'fijo' as const, nombre: entrada.fijoNuevo.nombre, importe: entrada.fijoNuevo.importe, categoria: 'esencial' as const } : null
+  const fijoNuevo = entrada.fijoNuevo
+    ? {
+        tipo: 'fijo' as const,
+        nombre: entrada.fijoNuevo.nombre,
+        importe: entrada.fijoNuevo.importe,
+        categoria: 'esencial' as const,
+      }
+    : null
   if (fijoNuevo) resumen.push('Gasto fijo anotado')
   if (entrada.deudaNueva) {
     deudasNuevas.push({ ...entrada.deudaNueva, estado: null, estadoTexto: null })
@@ -202,6 +249,12 @@ export function prepararCierre(mes: string, entrada: EntradaCierre, ctx: Context
 
   return {
     datos: aplicarCierre(actual, { nomina: entrada.nomina, sobrante, saldos: entrada.saldos }),
-    partidasNuevas, partidasCambiadas, cobrosMovidos, fijoNuevo, deudasNuevas, deudasCambiadas, resumen,
+    partidasNuevas,
+    partidasCambiadas,
+    cobrosMovidos,
+    fijoNuevo,
+    deudasNuevas,
+    deudasCambiadas,
+    resumen,
   }
 }

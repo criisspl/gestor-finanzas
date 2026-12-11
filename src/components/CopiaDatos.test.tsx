@@ -24,7 +24,9 @@ function almacenFalso(sobre: Sobre | null = null) {
     usuario: 'u1' as string | undefined,
     sobre,
     leer: async () => a.sobre,
-    escribir: async (s: Sobre) => { a.sobre = s },
+    escribir: async (s: Sobre) => {
+      a.sobre = s
+    },
     leerSinCifrar: async (): Promise<Estado | null> => null,
     borrarSinCifrar: async () => {},
   }
@@ -86,7 +88,10 @@ describe('CopiaDatos', () => {
     const onImportado = vi.fn()
     const user = userEvent.setup()
     render(<CopiaDatos origen={{ modo: 'boveda', almacen }} onImportado={onImportado} />)
-    await user.upload(screen.getByLabelText('Fichero de copia'), fichero(await exportarFichero(otro, 'clave-fichero-1', 1000)))
+    await user.upload(
+      screen.getByLabelText('Fichero de copia'),
+      fichero(await exportarFichero(otro, 'clave-fichero-1', 1000)),
+    )
     await user.type(screen.getByLabelText('Contraseña del fichero'), 'clave-fichero-1')
 
     await user.click(screen.getByRole('button', { name: 'Importar copia' }))
@@ -124,7 +129,10 @@ describe('Desbloqueo con bóveda vacía', () => {
     const user = userEvent.setup()
     render(<Desbloqueo almacen={almacen} onAbierto={onAbierto} />)
     await user.click(await screen.findByRole('button', { name: 'Ya tengo una copia en un fichero' }))
-    await user.upload(screen.getByLabelText('Fichero de copia'), fichero(await exportarFichero(DATOS, 'clave-fichero-1', 1000)))
+    await user.upload(
+      screen.getByLabelText('Fichero de copia'),
+      fichero(await exportarFichero(DATOS, 'clave-fichero-1', 1000)),
+    )
     await user.type(screen.getByLabelText('Contraseña del fichero'), 'clave-fichero-1')
     await user.click(screen.getByRole('button', { name: 'Importar copia' }))
     await waitFor(() => expect(onAbierto).toHaveBeenCalledTimes(1))

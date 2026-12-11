@@ -59,7 +59,8 @@ interface FilaMovimiento {
 function aMovimiento(f: FilaMovimiento): Movimiento {
   const importe = Number(f.importe)
   if (f.tipo === 'ingreso') return { id: f.id, tipo: 'ingreso', nombre: f.nombre ?? '', importe }
-  if (f.tipo === 'fijo') return { id: f.id, tipo: 'fijo', nombre: f.nombre ?? '', importe, categoria: f.categoria as Categoria }
+  if (f.tipo === 'fijo')
+    return { id: f.id, tipo: 'fijo', nombre: f.nombre ?? '', importe, categoria: f.categoria as Categoria }
   return { id: f.id, tipo: 'gasto', nombre: f.nombre, importe, categoria: f.categoria as Categoria, fecha: f.fecha! }
 }
 
@@ -74,7 +75,10 @@ export function almacenSupabase(db: SupabaseClient, userId: string): AlmacenBove
   return {
     usuario: userId,
     async leer() {
-      const { data, error } = await db.from('bovedas').select('version,sal,iteraciones,iv,cifrado,updated_at').maybeSingle()
+      const { data, error } = await db
+        .from('bovedas')
+        .select('version,sal,iteraciones,iv,cifrado,updated_at')
+        .maybeSingle()
       if (error) throw error
       ultima = data ? (data.updated_at as string) : null
       if (!data) return null
@@ -89,13 +93,22 @@ export function almacenSupabase(db: SupabaseClient, userId: string): AlmacenBove
       if (ultima === undefined) await this.leer()
       const fila = { ...sobre, updated_at: new Date().toISOString() }
       if (ultima === null) {
-        const { data, error } = await db.from('bovedas').insert({ user_id: userId, ...fila }).select('updated_at').single()
+        const { data, error } = await db
+          .from('bovedas')
+          .insert({ user_id: userId, ...fila })
+          .select('updated_at')
+          .single()
         // 23505: la fila ya existe, la creó otro dispositivo mientras tanto
         if (error) throw error.code === '23505' ? new ConflictoBoveda() : error
         ultima = data.updated_at as string
         return
       }
-      const { data, error } = await db.from('bovedas').update(fila).eq('user_id', userId).eq('updated_at', ultima).select('updated_at')
+      const { data, error } = await db
+        .from('bovedas')
+        .update(fila)
+        .eq('user_id', userId)
+        .eq('updated_at', ultima)
+        .select('updated_at')
       if (error) throw error
       if (!data || data.length === 0) throw new ConflictoBoveda()
       ultima = data[0].updated_at as string
@@ -141,7 +154,8 @@ export function almacenSupabase(db: SupabaseClient, userId: string): AlmacenBove
 export const proveedorSupabase: ProveedorAlmacen = {
   id: 'supabase',
   nombre: 'Supabase',
-  descripcion: 'Tus datos cifrados se guardan en tu propio proyecto de Supabase y los recuperas desde cualquier dispositivo con tu correo y tu contraseña.',
+  descripcion:
+    'Tus datos cifrados se guardan en tu propio proyecto de Supabase y los recuperas desde cualquier dispositivo con tu correo y tu contraseña.',
   campos: [
     { clave: 'url', etiqueta: 'URL del proyecto (https)', validar: validarUrlHttps },
     // Es la clave pública (publishable/anon); la secret nunca va al cliente

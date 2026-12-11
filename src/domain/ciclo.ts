@@ -18,7 +18,8 @@ export function mesDeFecha(fecha: string, diaInicio: number): string {
   return diaInicio > 1 && Number(fecha.slice(8, 10)) >= diaInicio ? moverMes(mes, 1) : mes
 }
 
-export const fechaEnMes = (fecha: string, mes: string, diaInicio: number): boolean => mesDeFecha(fecha, diaInicio) === mes
+export const fechaEnMes = (fecha: string, mes: string, diaInicio: number): boolean =>
+  mesDeFecha(fecha, diaInicio) === mes
 
 /** Días desde el inicio del mes de nómina hasta `hoy` (negativo si aún no ha empezado). */
 export function diasDesdeInicio(mes: string, diaInicio: number, hoy: string): number {

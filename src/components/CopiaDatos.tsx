@@ -23,7 +23,8 @@ export function CopiaDatos({ origen, onImportado }: { origen: OrigenDatos; onImp
   async function exportar(e: FormEvent) {
     e.preventDefault()
     setHecho(false)
-    if (demo && contrasena.length < CONTRASENA_MINIMA) return setError(`La contraseña tiene que tener al menos ${CONTRASENA_MINIMA} caracteres.`)
+    if (demo && contrasena.length < CONTRASENA_MINIMA)
+      return setError(`La contraseña tiene que tener al menos ${CONTRASENA_MINIMA} caracteres.`)
     if (demo && contrasena !== repetida) return setError('Las dos contraseñas no coinciden.')
     setOcupado(true)
     setError(null)
@@ -41,19 +42,49 @@ export function CopiaDatos({ origen, onImportado }: { origen: OrigenDatos; onImp
 
   return (
     <>
-      <p className="sub">Cambiar de proveedor. Descarga una copia cifrada, elige el nuevo sitio con «Cambiar dónde se guardan» e impórtala allí. Tus datos de ahora no se borran.</p>
+      <p className="sub">
+        Cambiar de proveedor. Descarga una copia cifrada, elige el nuevo sitio con «Cambiar dónde se guardan» e
+        impórtala allí. Tus datos de ahora no se borran.
+      </p>
       <form className="form" onSubmit={exportar}>
-        <label>{demo ? 'Contraseña nueva para cifrar la copia' : 'Tu contraseña'}
-          <input id="copia-contrasena" type="password" autoComplete={demo ? 'new-password' : 'current-password'} value={contrasena} onChange={(e) => setContrasena(e.target.value)} required />
+        <label>
+          {demo ? 'Contraseña nueva para cifrar la copia' : 'Tu contraseña'}
+          <input
+            id="copia-contrasena"
+            type="password"
+            autoComplete={demo ? 'new-password' : 'current-password'}
+            value={contrasena}
+            onChange={(e) => setContrasena(e.target.value)}
+            required
+          />
         </label>
         {demo && (
-          <label>Repite la contraseña
-            <input type="password" autoComplete="new-password" value={repetida} onChange={(e) => setRepetida(e.target.value)} required />
+          <label>
+            Repite la contraseña
+            <input
+              type="password"
+              autoComplete="new-password"
+              value={repetida}
+              onChange={(e) => setRepetida(e.target.value)}
+              required
+            />
           </label>
         )}
-        {error && <p className="aviso" role="alert">{error}</p>}
-        {hecho && <p className="sub" role="status">Copia descargada. Guárdala con su contraseña: sin ella no se puede abrir.</p>}
-        <div className="acciones"><button className="btn suave" type="submit" disabled={ocupado}>{ocupado ? 'Preparando…' : 'Descargar copia cifrada'}</button></div>
+        {error && (
+          <p className="aviso" role="alert">
+            {error}
+          </p>
+        )}
+        {hecho && (
+          <p className="sub" role="status">
+            Copia descargada. Guárdala con su contraseña: sin ella no se puede abrir.
+          </p>
+        )}
+        <div className="acciones">
+          <button className="btn suave" type="submit" disabled={ocupado}>
+            {ocupado ? 'Preparando…' : 'Descargar copia cifrada'}
+          </button>
+        </div>
       </form>
       {origen.modo === 'boveda' && (
         <>

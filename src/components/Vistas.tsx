@@ -13,18 +13,31 @@ export function Vistas({ activa, onElegir }: { activa: Vista; onElegir: (v: Vist
   return (
     <div className="vistas" role="tablist" aria-label="Secciones">
       {VISTAS.map(([id, texto]) => (
-        <button key={id} id={`tab-${id}`} type="button" role="tab" aria-selected={id === activa} aria-controls={`vista-${id}`} tabIndex={id === activa ? 0 : -1}
+        <button
+          key={id}
+          id={`tab-${id}`}
+          type="button"
+          role="tab"
+          aria-selected={id === activa}
+          aria-controls={`vista-${id}`}
+          tabIndex={id === activa ? 0 : -1}
           onClick={() => onElegir(id)}
           onKeyDown={(e) => {
             const k = VISTAS.findIndex(([v]) => v === id)
-            const destinos: Partial<Record<string, number>> = { ArrowRight: k + 1, ArrowLeft: k - 1, Home: 0, End: VISTAS.length - 1 }
+            const destinos: Partial<Record<string, number>> = {
+              ArrowRight: k + 1,
+              ArrowLeft: k - 1,
+              Home: 0,
+              End: VISTAS.length - 1,
+            }
             const destino = destinos[e.key]
             if (destino === undefined) return
             e.preventDefault()
             const [siguiente] = VISTAS[(destino + VISTAS.length) % VISTAS.length]
             onElegir(siguiente)
             document.getElementById(`tab-${siguiente}`)?.focus()
-          }}>
+          }}
+        >
           {texto}
         </button>
       ))}

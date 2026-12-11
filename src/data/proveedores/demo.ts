@@ -5,7 +5,8 @@ import type { ProveedorSinBoveda } from './tipos.ts'
 export const proveedorDemo: ProveedorSinBoveda = {
   id: 'demo',
   nombre: 'Datos de ejemplo (sin cifrar)',
-  descripcion: 'Para probar la app. Los datos se guardan sin cifrar solo en este navegador; no lo uses con datos reales.',
+  descripcion:
+    'Para probar la app. Los datos se guardan sin cifrar solo en este navegador; no lo uses con datos reales.',
   campos: [],
   crearRepositorio: () => repositorioDemo(),
 }

@@ -18,14 +18,14 @@ Cada persona entra con su correo y sus datos se **cifran en su navegador** con u
 - **Pendiente de cobrar**: dinero que te deben por mes; al llegar suma a tu cuenta de nómina y se ve cuánto te sobrará cuando llegue.
 - **Las 6 reglas** calculadas sobre tu ingreso, con lo que deberías gastar, lo que llevas y un estado (bien, al límite, te pasas):
 
-| # | Regla | Cálculo |
-|---|-------|---------|
-| 1 | Objetivo de independencia financiera | Ingreso mensual × 300 (retirada anual del 4 %) |
-| 2 | Gastos esenciales | 50 % del ingreso (alquiler + esenciales) |
-| 3 | Ocio | 5 % del ingreso |
-| 4 | Fondo de emergencia | 3 meses de gastos esenciales |
-| 5 | Alquiler | 35 % del ingreso |
-| 6 | Inversión mensual | 20 % del ingreso |
+| #   | Regla                                | Cálculo                                        |
+| --- | ------------------------------------ | ---------------------------------------------- |
+| 1   | Objetivo de independencia financiera | Ingreso mensual × 300 (retirada anual del 4 %) |
+| 2   | Gastos esenciales                    | 50 % del ingreso (alquiler + esenciales)       |
+| 3   | Ocio                                 | 5 % del ingreso                                |
+| 4   | Fondo de emergencia                  | 3 meses de gastos esenciales                   |
+| 5   | Alquiler                             | 35 % del ingreso                               |
+| 6   | Inversión mensual                    | 20 % del ingreso                               |
 
 Las reglas son una referencia, no un objetivo que haya que cumplir entero: sirven para ver dónde estás y elegir el siguiente paso.
 
@@ -88,11 +88,11 @@ Funciona en cualquier hosting estático (Vercel, Netlify, Cloudflare Pages). Las
 
 ## Scripts
 
-| Comando | Qué hace |
-|---------|----------|
-| `npm run dev` | Servidor de desarrollo |
-| `npm test` | Tests con Vitest |
-| `npm run lint` | ESLint |
+| Comando         | Qué hace                                    |
+| --------------- | ------------------------------------------- |
+| `npm run dev`   | Servidor de desarrollo                      |
+| `npm test`      | Tests con Vitest                            |
+| `npm run lint`  | ESLint                                      |
 | `npm run build` | Comprobación de tipos y build de producción |
 
 ## Licencia

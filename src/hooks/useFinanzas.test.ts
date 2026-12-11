@@ -5,7 +5,15 @@ import { ConflictoBoveda } from '../data/boveda.ts'
 import { ESTADO_VACIO, repositorioEnMemoria } from '../data/memoria.ts'
 import { useFinanzas } from './useFinanzas.ts'
 
-const gasto = { tipo: 'gasto', categoria: 'esencial', importe: 10, nombre: 'Pan', fecha: '2026-11-10', partida: null, cuenta: null } as const
+const gasto = {
+  tipo: 'gasto',
+  categoria: 'esencial',
+  importe: 10,
+  nombre: 'Pan',
+  fecha: '2026-11-10',
+  partida: null,
+  cuenta: null,
+} as const
 
 describe('useFinanzas: errores al guardar', () => {
   it('ConflictoBoveda avisa de que hay cambios en otro dispositivo y no añade el gasto', async () => {
@@ -21,7 +29,9 @@ describe('useFinanzas: errores al guardar', () => {
     })
 
     expect(devuelto).toBeNull()
-    expect(result.current.error).toBe('Hay cambios guardados desde otro dispositivo. Recarga la página para verlos; este cambio no se guardó.')
+    expect(result.current.error).toBe(
+      'Hay cambios guardados desde otro dispositivo. Recarga la página para verlos; este cambio no se guardó.',
+    )
     expect(result.current.movimientos).toEqual([])
   })
 

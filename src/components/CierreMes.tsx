@@ -33,18 +33,22 @@ export function CierreMes({ nombreMes, datos, cuentas, nominaPrevista, onGuardar
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
-    const leer = (t: string, conSigno = false) => (t.trim() ? (conSigno ? parsearImporteConSigno(t) : parsearImporte(t)) : undefined)
+    const leer = (t: string, conSigno = false) =>
+      t.trim() ? (conSigno ? parsearImporteConSigno(t) : parsearImporte(t)) : undefined
     const n = leer(nomina)
     const s = leer(sobrante, true)
     const fi = leer(fijoImporte)
     const di = leer(deudaImporte)
     const porCuenta = cuentas.map((c) => [c.id, leer(saldos[c.id] ?? '', true)] as const)
-    if (n === null || s === null || fi === null || di === null || porCuenta.some(([, v]) => v === null)) return setAviso('Revisa los importes: tienen que ser números, por ejemplo 1250, 12,50 o -283.')
+    if (n === null || s === null || fi === null || di === null || porCuenta.some(([, v]) => v === null))
+      return setAviso('Revisa los importes: tienen que ser números, por ejemplo 1250, 12,50 o -283.')
     if (n !== undefined && n <= 0) return setAviso('La nómina tiene que ser mayor que 0.')
     const fn = fijoNombre.trim()
-    if (Boolean(fn) !== (fi !== undefined) || fi === 0) return setAviso('Para un gasto fijo pon el nombre y un importe mayor que 0.')
+    if (Boolean(fn) !== (fi !== undefined) || fi === 0)
+      return setAviso('Para un gasto fijo pon el nombre y un importe mayor que 0.')
     const dn = deudaNombre.trim()
-    if (Boolean(dn) !== (di !== undefined) || di === 0) return setAviso('Para anotar una deuda pon el nombre y un importe mayor que 0.')
+    if (Boolean(dn) !== (di !== undefined) || di === 0)
+      return setAviso('Para anotar una deuda pon el nombre y un importe mayor que 0.')
     const entrada: EntradaCierre = {
       nomina: n,
       sobrante: s,
@@ -52,7 +56,8 @@ export function CierreMes({ nombreMes, datos, cuentas, nominaPrevista, onGuardar
       ...(fn && fi ? { fijoNuevo: { nombre: fn, importe: fi } } : {}),
       ...(dn && di ? { deudaNueva: { nombre: dn, importe: di, detalle: deudaDetalle.trim() || null } } : {}),
     }
-    if (n === undefined && s === undefined && !Object.keys(entrada.saldos).length && !fn && !dn) return setAviso('Rellena al menos un campo.')
+    if (n === undefined && s === undefined && !Object.keys(entrada.saldos).length && !fn && !dn)
+      return setAviso('Rellena al menos un campo.')
     setAviso(null)
     const hecho = await onGuardar(entrada)
     if (hecho) {
@@ -69,48 +74,108 @@ export function CierreMes({ nombreMes, datos, cuentas, nominaPrevista, onGuardar
 
   return (
     <section aria-labelledby="t-cierre">
-      <div className="head"><h2 id="t-cierre">Ha llegado la nómina de {nombreMes}</h2></div>
+      <div className="head">
+        <h2 id="t-cierre">Ha llegado la nómina de {nombreMes}</h2>
+      </div>
       <p className="sub ajustado">Rellena lo que tengas y guarda; lo que dejes vacío no se toca.</p>
       <form className="form" onSubmit={enviar}>
         <div className="fila2">
-          <label>Nómina recibida (€)
-            <input id="c-nomina" inputMode="decimal" value={nomina} onChange={(e) => setNomina(e.target.value)} placeholder={texto(datos.nomina ?? nominaPrevista)} />
+          <label>
+            Nómina recibida (€)
+            <input
+              id="c-nomina"
+              inputMode="decimal"
+              value={nomina}
+              onChange={(e) => setNomina(e.target.value)}
+              placeholder={texto(datos.nomina ?? nominaPrevista)}
+            />
           </label>
-          <label>Sobrante del mes anterior (€)
-            <input id="c-sobrante" inputMode="text" value={sobrante} onChange={(e) => setSobrante(e.target.value)} placeholder="Se calcula solo; -89,13 si faltó" />
+          <label>
+            Sobrante del mes anterior (€)
+            <input
+              id="c-sobrante"
+              inputMode="text"
+              value={sobrante}
+              onChange={(e) => setSobrante(e.target.value)}
+              placeholder="Se calcula solo; -89,13 si faltó"
+            />
           </label>
         </div>
         {cuentas.map((c) => (
-          <label key={c.id}>Saldo de {c.nombre} (€, negativo si está en descubierto)
-            <input id={`c-saldo-${c.id}`} inputMode="text" value={saldos[c.id] ?? ''} placeholder={texto(datos.saldos[c.id])}
-              onChange={(e) => setSaldos((prev) => ({ ...prev, [c.id]: e.target.value }))} />
+          <label key={c.id}>
+            Saldo de {c.nombre} (€, negativo si está en descubierto)
+            <input
+              id={`c-saldo-${c.id}`}
+              inputMode="text"
+              value={saldos[c.id] ?? ''}
+              placeholder={texto(datos.saldos[c.id])}
+              onChange={(e) => setSaldos((prev) => ({ ...prev, [c.id]: e.target.value }))}
+            />
           </label>
         ))}
         {!cuentas.length && <p className="donde">Añade tus cuentas en «Ajustes» para apuntar sus saldos.</p>}
         <div className="fila2">
-          <label>Gasto fijo nuevo
-            <input id="c-fijo" value={fijoNombre} onChange={(e) => setFijoNombre(e.target.value)} placeholder="Gimnasio, Spotify…" />
+          <label>
+            Gasto fijo nuevo
+            <input
+              id="c-fijo"
+              value={fijoNombre}
+              onChange={(e) => setFijoNombre(e.target.value)}
+              placeholder="Gimnasio, Spotify…"
+            />
           </label>
-          <label>Al mes (€)
-            <input id="c-fijo-importe" inputMode="decimal" value={fijoImporte} onChange={(e) => setFijoImporte(e.target.value)} />
+          <label>
+            Al mes (€)
+            <input
+              id="c-fijo-importe"
+              inputMode="decimal"
+              value={fijoImporte}
+              onChange={(e) => setFijoImporte(e.target.value)}
+            />
           </label>
         </div>
         <div className="fila2">
-          <label>Deuda nueva
-            <input id="c-deuda" value={deudaNombre} onChange={(e) => setDeudaNombre(e.target.value)} placeholder="Préstamo, plazos…" />
+          <label>
+            Deuda nueva
+            <input
+              id="c-deuda"
+              value={deudaNombre}
+              onChange={(e) => setDeudaNombre(e.target.value)}
+              placeholder="Préstamo, plazos…"
+            />
           </label>
-          <label>A devolver (€)
-            <input id="c-deuda-importe" inputMode="decimal" value={deudaImporte} onChange={(e) => setDeudaImporte(e.target.value)} />
+          <label>
+            A devolver (€)
+            <input
+              id="c-deuda-importe"
+              inputMode="decimal"
+              value={deudaImporte}
+              onChange={(e) => setDeudaImporte(e.target.value)}
+            />
           </label>
         </div>
-        <label>Detalle de la deuda (opcional)
-          <input id="c-deuda-detalle" value={deudaDetalle} onChange={(e) => setDeudaDetalle(e.target.value)} placeholder="Para cuándo, a quién…" />
+        <label>
+          Detalle de la deuda (opcional)
+          <input
+            id="c-deuda-detalle"
+            value={deudaDetalle}
+            onChange={(e) => setDeudaDetalle(e.target.value)}
+            placeholder="Para cuándo, a quién…"
+          />
         </label>
-        {aviso && <p className="aviso" role="alert">{aviso}</p>}
+        {aviso && (
+          <p className="aviso" role="alert">
+            {aviso}
+          </p>
+        )}
         <div className="acciones">
           <div className="grupo">
-            <button className="btn primario" type="submit">Guardar</button>
-            <button className="btn suave" type="button" onClick={onCerrar}>Cancelar</button>
+            <button className="btn primario" type="submit">
+              Guardar
+            </button>
+            <button className="btn suave" type="button" onClick={onCerrar}>
+              Cancelar
+            </button>
           </div>
         </div>
       </form>
