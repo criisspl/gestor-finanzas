@@ -36,7 +36,7 @@ Las reglas son una referencia, no un objetivo que haya que cumplir entero: sirve
 - **Cifrado de extremo a extremo** con Web Crypto: clave derivada de la contraseña con PBKDF2 (SHA-256, 600 000 iteraciones) y datos cifrados con AES-GCM de 256 bits
 - **Row Level Security** en Postgres: cada fila pertenece a un usuario y la propia base de datos impide leer o escribir datos ajenos
 - **Vitest** para la lógica de negocio
-- **GitHub Actions**: lint, tests y build en cada push
+- **GitHub Actions**: lint, formato, tests y build en cada push
 
 ## Arquitectura
 
@@ -88,12 +88,14 @@ Funciona en cualquier hosting estático (Vercel, Netlify, Cloudflare Pages). Las
 
 ## Scripts
 
-| Comando         | Qué hace                                    |
-| --------------- | ------------------------------------------- |
-| `npm run dev`   | Servidor de desarrollo                      |
-| `npm test`      | Tests con Vitest                            |
-| `npm run lint`  | ESLint                                      |
-| `npm run build` | Comprobación de tipos y build de producción |
+| Comando                | Qué hace                                    |
+| ---------------------- | ------------------------------------------- |
+| `npm run dev`          | Servidor de desarrollo                      |
+| `npm test`             | Tests con Vitest                            |
+| `npm run lint`         | oxlint                                      |
+| `npm run format`       | Formatea el código con oxfmt                |
+| `npm run format:check` | Comprueba el formato (lo ejecuta CI)        |
+| `npm run build`        | Comprobación de tipos y build de producción |
 
 ## Licencia
 

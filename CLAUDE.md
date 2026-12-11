@@ -10,15 +10,16 @@ Solo lo propio de este repo; las reglas generales y las skills vienen de [claude
 - Cada persona elige dónde guardar sus datos en la pantalla de instalación (Supabase propio, este navegador cifrado o datos de ejemplo en `localStorage`). Las variables `VITE_SUPABASE_*` son opcionales: solo sugieren el valor preseleccionado.
 - Tests: Vitest, junto al código (`*.test.ts` en `src/domain/` y `src/data/`).
 
-| Qué      | Comando                                   |
-| -------- | ----------------------------------------- |
-| Instalar | `npm ci`                                  |
-| Dev      | `npm run dev`                             |
-| Tests    | `npm test` (`npm run test:watch`)         |
-| Lint     | `npm run lint`                            |
-| Build    | `npm run build` (`tsc -b` + `vite build`) |
+| Qué      | Comando                                       |
+| -------- | --------------------------------------------- |
+| Instalar | `npm ci`                                      |
+| Dev      | `npm run dev`                                 |
+| Tests    | `npm test` (`npm run test:watch`)             |
+| Lint     | `npm run lint`                                |
+| Formato  | `npm run format` (CI: `npm run format:check`) |
+| Build    | `npm run build` (`tsc -b` + `vite build`)     |
 
-CI ejecuta lint, tests y build: todo tiene que pasar antes de dar algo por hecho.
+CI ejecuta lint, formato, tests y build: todo tiene que pasar antes de dar algo por hecho.
 
 ## Estructura
 

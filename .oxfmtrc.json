@@ -4,5 +4,5 @@
   "semi": false,
   "singleQuote": true,
   "sortPackageJson": false,
-  "ignorePatterns": ["dist", "coverage", "package-lock.json", ".claude/", "supabase/"]
+  "ignorePatterns": ["dist", "coverage", "package-lock.json", ".claude/", "supabase/", "CLAUDE.md"]
 }
