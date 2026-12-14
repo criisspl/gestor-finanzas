@@ -1,0 +1,13 @@
+# Cabeceras de seguridad para AWS Amplify Hosting (las mismas que public/_headers y vercel.json).
+# frame-ancestors no funciona en la <meta> CSP: tiene que ir como cabecera.
+customHeaders:
+  - pattern: '**'
+    headers:
+      - key: Content-Security-Policy
+        value: "frame-ancestors 'none'"
+      - key: X-Frame-Options
+        value: DENY
+      - key: X-Content-Type-Options
+        value: nosniff
+      - key: Referrer-Policy
+        value: no-referrer
